@@ -5,15 +5,13 @@ import { ArticleSkeletonList, EmptyState, ErrorState } from "@/components/ui/Sta
 import { useAuth } from "@/hooks/useAuth";
 import { useTournaments } from "@/hooks/useTournaments";
 import { extractApiError } from "@/lib/api";
-import {
-  BATAS_TURNAMEN,
-  LABEL_STATUS,
-  URUTAN_STATUS,
-  hitungTotalHalaman,
-} from "@/lib/tournaments";
+import { BATAS_TURNAMEN, URUTAN_STATUS, hitungTotalHalaman } from "@/lib/tournaments";
+import { useBahasa } from "@/app/bahasa";
+import { KUNCI_STATUS_TURNAMEN } from "@/lib/i18n";
 import type { TournamentStatus } from "@/types/tournaments";
 
 export function TournamentsPage() {
+  const { t } = useBahasa();
   const { data: pengguna } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -64,20 +62,17 @@ export function TournamentsPage() {
     <section className="playora-container py-6 sm:py-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="pl-title">Turnamen</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            Direktori turnamen game di Indonesia. Pendaftaran peserta dilakukan langsung
-            melalui tautan atau kontak penyelenggara.
-          </p>
+          <h1 className="pl-title">{t("turnamen.judul")}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted">{t("turnamen.deskripsi")}</p>
         </div>
 
         {pengguna ? (
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/tournaments/submissions" data-testid="pengajuan-saya" className="pl-btn-outline text-xs">
-              Pengajuan saya
+              {t("turnamen.pengajuan_saya")}
             </Link>
             <Link to="/tournaments/submit" data-testid="ajukan-turnamen" className="pl-btn text-xs">
-              + Ajukan turnamen
+              + {t("turnamen.ajukan")}
             </Link>
           </div>
         ) : null}
@@ -89,18 +84,15 @@ export function TournamentsPage() {
           className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-dashed border-[#7135f5]/45 bg-[#15152a] px-4 py-3"
         >
           <div>
-            <p className="text-sm font-semibold text-white">Punya turnamen sendiri?</p>
-            <p className="mt-0.5 text-xs text-muted">
-              Masuk untuk mengajukan turnamen. Pengajuan akan diperiksa administrator sebelum
-              tampil di direktori.
-            </p>
+            <p className="text-sm font-semibold text-white">{t("turnamen.punya_judul")}</p>
+            <p className="mt-0.5 text-xs text-muted">{t("turnamen.punya_deskripsi")}</p>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/login" data-testid="masuk-untuk-ajukan" className="pl-btn text-xs">
-              Masuk
+              {t("umum.masuk")}
             </Link>
             <Link to="/register" className="pl-btn-outline text-xs">
-              Daftar akun
+              {t("umum.daftar_akun")}
             </Link>
           </div>
         </div>
@@ -111,7 +103,7 @@ export function TournamentsPage() {
           htmlFor="filter-status"
           className="mb-1.5 block text-sm font-medium text-navy-800"
         >
-          Status
+          {t("turnamen.status")}
         </label>
         <select
           id="filter-status"
@@ -120,10 +112,10 @@ export function TournamentsPage() {
           onChange={(e) => ubahStatus(e.target.value)}
           className="w-full rounded-[var(--radius-control)] border border-line bg-white px-3 py-2.5 text-sm"
         >
-          <option value="">Semua status</option>
+          <option value="">{t("turnamen.semua_status")}</option>
           {URUTAN_STATUS.map((nilai) => (
             <option key={nilai} value={nilai}>
-              {LABEL_STATUS[nilai]}
+              {t(KUNCI_STATUS_TURNAMEN[nilai])}
             </option>
           ))}
         </select>
@@ -132,8 +124,8 @@ export function TournamentsPage() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted" data-testid="jumlah-hasil">
           {daftar.data
-            ? `${daftar.data.total} turnamen ditemukan`
-            : "Memuat turnamen…"}
+            ? t("turnamen.jumlah", { jumlah: daftar.data.total })
+            : t("turnamen.memuat")}
         </p>
 
         {status ? (
@@ -142,7 +134,7 @@ export function TournamentsPage() {
             onClick={() => ubahStatus("")}
             className="text-sm font-semibold text-navy-700 hover:underline"
           >
-            Hapus filter
+            {t("turnamen.hapus_filter")}
           </button>
         ) : null}
       </div>
@@ -157,14 +149,14 @@ export function TournamentsPage() {
           />
         ) : daftar.data && daftar.data.items.length === 0 ? (
           <EmptyState
-            judul="Tidak ada turnamen"
+            judul={t("turnamen.kosong_judul")}
             deskripsi={
               status
-                ? `Belum ada turnamen berstatus "${LABEL_STATUS[status]}".`
-                : "Belum ada turnamen yang dipublikasikan."
+                ? t("turnamen.kosong_status", { status: t(KUNCI_STATUS_TURNAMEN[status]) })
+                : t("turnamen.kosong_umum")
             }
             aksi={
-              status ? { label: "Hapus filter", onClick: () => ubahStatus("") } : undefined
+              status ? { label: t("turnamen.hapus_filter"), onClick: () => ubahStatus("") } : undefined
             }
           />
         ) : (

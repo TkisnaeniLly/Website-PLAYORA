@@ -60,6 +60,8 @@ export interface GamesQuery {
   genre?: string;
   page?: number;
   limit?: number;
+  /** Bahasa konten (judul/deskripsi) yang diminta. */
+  lang?: "id" | "en";
 }
 
 export interface GamesPageResult {

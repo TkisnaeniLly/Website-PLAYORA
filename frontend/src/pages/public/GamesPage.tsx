@@ -6,8 +6,10 @@ import { EmptyState, ErrorState, GameSkeletonGrid } from "@/components/ui/States
 import { useGameFilters, useGames } from "@/hooks/useGames";
 import { extractApiError } from "@/lib/api";
 import { BATAS_DEFAULT, hitungTotalHalaman } from "@/lib/games";
+import { useBahasa } from "@/app/bahasa";
 
 export function GamesPage() {
+  const { t } = useBahasa();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const q = searchParams.get("q") ?? "";
@@ -83,18 +85,15 @@ export function GamesPage() {
   return (
     <section className="playora-container py-6 sm:py-8">
       <header>
-        <span className="pl-eyebrow">Katalog</span>
-        <h1 className="pl-title mt-3">Jelajahi Game</h1>
-        <p className="mt-2 max-w-2xl text-sm text-navy-400">
-          Katalog game lintas platform. Cari berdasarkan nama, atau saring menurut
-          platform dan genre.
-        </p>
+        <span className="pl-eyebrow">{t("katalog.eyebrow")}</span>
+        <h1 className="pl-title mt-3">{t("katalog.judul")}</h1>
+        <p className="mt-2 max-w-2xl text-sm text-navy-400">{t("katalog.deskripsi")}</p>
       </header>
 
       <div className="mt-6 grid gap-3 rounded-[var(--radius-card)] border border-line bg-gradient-to-br from-[#171a34] to-[#111528] p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
           <label htmlFor="cari-game" className="mb-1.5 block text-sm font-medium text-navy-200">
-            Cari game
+            {t("katalog.cari")}
           </label>
           <input
             id="cari-game"
@@ -102,14 +101,14 @@ export function GamesPage() {
             type="search"
             value={kataKunci}
             onChange={(e) => setKataKunci(e.target.value)}
-            placeholder="Contoh: Valorant"
+            placeholder={t("katalog.cari_placeholder")}
             className="pl-input"
           />
         </div>
 
         <div>
           <label htmlFor="filter-platform" className="mb-1.5 block text-sm font-medium text-navy-200">
-            Platform
+            {t("katalog.platform")}
           </label>
           <select
             id="filter-platform"
@@ -118,7 +117,7 @@ export function GamesPage() {
             onChange={(e) => ubahFilter("platform", e.target.value)}
             className="pl-input"
           >
-            <option value="">Semua platform</option>
+            <option value="">{t("katalog.semua_platform")}</option>
             {(filter.data?.platforms ?? []).map((p) => (
               <option key={p.id} value={p.name}>
                 {p.name}
@@ -129,7 +128,7 @@ export function GamesPage() {
 
         <div>
           <label htmlFor="filter-genre" className="mb-1.5 block text-sm font-medium text-navy-200">
-            Genre
+            {t("katalog.genre")}
           </label>
           <select
             id="filter-genre"
@@ -138,7 +137,7 @@ export function GamesPage() {
             onChange={(e) => ubahFilter("genre", e.target.value)}
             className="pl-input"
           >
-            <option value="">Semua genre</option>
+            <option value="">{t("katalog.semua_genre")}</option>
             {(filter.data?.genres ?? []).map((g) => (
               <option key={g} value={g}>
                 {g}
@@ -150,12 +149,14 @@ export function GamesPage() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-navy-400" data-testid="jumlah-hasil">
-          {daftar.data ? `${daftar.data.total} game ditemukan` : "Memuat katalog…"}
+          {daftar.data
+            ? t("katalog.jumlah", { jumlah: daftar.data.total })
+            : t("katalog.memuat")}
         </p>
 
         {adaFilter ? (
           <button type="button" onClick={bersihkanFilter} className="pl-link">
-            Hapus filter
+            {t("katalog.hapus_filter")}
           </button>
         ) : null}
       </div>
@@ -170,13 +171,9 @@ export function GamesPage() {
           />
         ) : daftar.data && daftar.data.items.length === 0 ? (
           <EmptyState
-            judul="Tidak ada game yang cocok"
-            deskripsi={
-              adaFilter
-                ? "Coba ubah kata kunci atau saringan yang digunakan."
-                : "Katalog masih kosong."
-            }
-            aksi={adaFilter ? { label: "Hapus filter", onClick: bersihkanFilter } : undefined}
+            judul={t("katalog.kosong_judul")}
+            deskripsi={adaFilter ? t("katalog.kosong_filter") : t("katalog.kosong_umum")}
+            aksi={adaFilter ? { label: t("katalog.hapus_filter"), onClick: bersihkanFilter } : undefined}
           />
         ) : (
           <ul

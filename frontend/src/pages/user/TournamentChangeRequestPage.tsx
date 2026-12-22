@@ -28,7 +28,10 @@ const AWAL = {
   message: "",
 };
 
+import { useBahasa } from "@/app/bahasa";
+
 export function TournamentChangeRequestPage() {
+  const { t } = useBahasa();
   const { id } = useParams<{ id: string }>();
   const riwayat = useChangeRequests(id);
   const ajukan = useCreateChangeRequest(id ?? "");
@@ -70,15 +73,14 @@ export function TournamentChangeRequestPage() {
   return (
     <section className="playora-container py-6 sm:py-8" data-testid="halaman-perubahan-turnamen">
       <Link to="/tournaments/submissions" className="pl-link">
-        ← Pengajuan saya
+        {t("perubahan.kembali")}
       </Link>
 
       <header className="mt-3">
-        <span className="pl-eyebrow">Perubahan turnamen</span>
-        <h1 className="pl-title mt-3">Ajukan perubahan informasi</h1>
+        <span className="pl-eyebrow">{t("perubahan.eyebrow")}</span>
+        <h1 className="pl-title mt-3">{t("perubahan.judul")}</h1>
         <p className="mt-2 max-w-2xl text-sm text-navy-400">
-          Informasi turnamen yang sudah disetujui tidak dapat diubah langsung. Isi formulir ini
-          agar admin meninjau perubahan yang Anda minta.
+          {t("perubahan.deskripsi")}
         </p>
       </header>
 
@@ -87,8 +89,7 @@ export function TournamentChangeRequestPage() {
           data-testid="menunggu-tinjauan"
           className="mt-4 rounded-[var(--radius-control)] border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning"
         >
-          Masih ada permintaan yang menunggu tinjauan admin. Tunggu keputusan sebelum mengirim
-          permintaan baru.
+          {t("perubahan.menunggu")}
         </p>
       ) : null}
 
@@ -97,34 +98,34 @@ export function TournamentChangeRequestPage() {
         data-testid="form-perubahan"
         className="mt-5 space-y-4 rounded-[var(--radius-card)] border border-line bg-gradient-to-br from-[#171a34] to-[#111528] p-5"
       >
-        <h2 className="text-base font-bold text-white">Informasi yang ingin diubah</h2>
+        <h2 className="text-base font-bold text-white">{t("perubahan.info_judul")}</h2>
         <p className="text-xs text-navy-400">
-          Isi hanya kolom yang perlu diubah. Kolom kosong diabaikan.
+          {t("perubahan.info_deskripsi")}
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Judul turnamen</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_judul")}</span>
             <input
               value={form.title}
               onChange={(e) => ubah("title", e.target.value)}
               className="pl-input"
-              placeholder="Biarkan kosong bila tidak berubah"
+              placeholder={t("perubahan.f_judul_placeholder")}
             />
           </label>
 
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Penyelenggara</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_penyelenggara")}</span>
             <input
               value={form.organizerName}
               onChange={(e) => ubah("organizerName", e.target.value)}
               className="pl-input"
-              placeholder="Nama penyelenggara baru"
+              placeholder={t("perubahan.f_penyelenggara_placeholder")}
             />
           </label>
 
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Tanggal mulai</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_mulai")}</span>
             <input
               type="date"
               value={form.startDate}
@@ -134,7 +135,7 @@ export function TournamentChangeRequestPage() {
           </label>
 
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Tanggal selesai</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_selesai")}</span>
             <input
               type="date"
               value={form.endDate}
@@ -144,7 +145,7 @@ export function TournamentChangeRequestPage() {
           </label>
 
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Batas pendaftaran</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_batas")}</span>
             <input
               type="date"
               value={form.registrationDeadline}
@@ -154,7 +155,7 @@ export function TournamentChangeRequestPage() {
           </label>
 
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Jumlah tim</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_tim")}</span>
             <input
               type="number"
               min={2}
@@ -162,7 +163,7 @@ export function TournamentChangeRequestPage() {
               value={form.teamCount}
               onChange={(e) => ubah("teamCount", e.target.value)}
               className="pl-input"
-              placeholder="Contoh: 16"
+              placeholder={t("perubahan.f_tim_placeholder")}
             />
           </label>
 
@@ -177,71 +178,71 @@ export function TournamentChangeRequestPage() {
           </label>
 
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Kontak</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_kontak")}</span>
             <input
               value={form.contact}
               onChange={(e) => ubah("contact", e.target.value)}
               className="pl-input"
-              placeholder="Email / WhatsApp"
+              placeholder={t("perubahan.f_kontak_placeholder")}
             />
           </label>
 
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Format</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_format")}</span>
             <input
               value={form.format}
               onChange={(e) => ubah("format", e.target.value)}
               className="pl-input"
-              placeholder="Contoh: 5v5 single elimination"
+              placeholder={t("perubahan.f_format_placeholder")}
             />
           </label>
 
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Metode pendaftaran</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_metode")}</span>
             <input
               value={form.registrationMethod}
               onChange={(e) => ubah("registrationMethod", e.target.value)}
               className="pl-input"
-              placeholder="Contoh: Online"
+              placeholder={t("perubahan.f_metode_placeholder")}
             />
           </label>
 
           <label className="space-y-1.5">
-            <span className="block text-sm font-medium text-navy-200">Hadiah</span>
+            <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_hadiah")}</span>
             <input
               value={form.prizePool}
               onChange={(e) => ubah("prizePool", e.target.value)}
               className="pl-input"
-              placeholder="Contoh: Rp10.000.000"
+              placeholder={t("perubahan.f_hadiah_placeholder")}
             />
           </label>
         </div>
 
         <label className="block space-y-1.5">
-          <span className="block text-sm font-medium text-navy-200">Deskripsi</span>
+          <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_deskripsi")}</span>
           <textarea
             value={form.description}
             onChange={(e) => ubah("description", e.target.value)}
             rows={3}
             className="pl-input"
-            placeholder="Deskripsi turnamen (bila berubah)"
+            placeholder={t("perubahan.f_deskripsi_placeholder")}
           />
         </label>
 
         <label className="block space-y-1.5">
-          <span className="block text-sm font-medium text-navy-200">Persyaratan</span>
+          <span className="block text-sm font-medium text-navy-200">{t("perubahan.f_syarat")}</span>
           <textarea
             value={form.requirements}
             onChange={(e) => ubah("requirements", e.target.value)}
             rows={2}
             className="pl-input"
-            placeholder="Persyaratan peserta (bila berubah)"
+            placeholder={t("perubahan.f_syarat_placeholder")}
           />
         </label>
 
         <label className="block space-y-1.5">
           <span className="block text-sm font-medium text-navy-200">
-            Alasan perubahan <span className="text-danger">*</span>
+            {t("perubahan.alasan")} <span className="text-danger">*</span>
           </span>
           <textarea
             value={form.message}
@@ -250,7 +251,7 @@ export function TournamentChangeRequestPage() {
             required
             minLength={10}
             className="pl-input"
-            placeholder="Jelaskan alasan perubahan agar admin mudah meninjau."
+            placeholder={t("perubahan.alasan_placeholder")}
           />
         </label>
 
@@ -263,7 +264,7 @@ export function TournamentChangeRequestPage() {
 
         {ajukan.isSuccess ? (
           <p className="text-sm font-medium text-success">
-            Permintaan terkirim. Admin akan meninjau perubahan Anda.
+            {t("perubahan.terkirim")}
           </p>
         ) : null}
 
@@ -273,23 +274,23 @@ export function TournamentChangeRequestPage() {
           data-testid="kirim-perubahan"
           className="pl-btn"
         >
-          {ajukan.isPending ? "Mengirim…" : "Kirim permintaan perubahan"}
+          {ajukan.isPending ? t("form.mengirim") : t("perubahan.kirim")}
         </button>
       </form>
 
       <section className="mt-8">
-        <h2 className="pl-section-title">Riwayat permintaan</h2>
+        <h2 className="pl-section-title">{t("perubahan.riwayat")}</h2>
 
         <div className="mt-3 space-y-2">
           {riwayat.isPending ? (
             <div data-testid="loading-state" className="h-24 animate-pulse rounded-[var(--radius-card)] bg-[#1d1b36]" />
           ) : riwayat.isError ? (
             <ErrorState
-              pesan={riwayat.error ? extractApiError(riwayat.error).message : "Terjadi kesalahan."}
+              pesan={riwayat.error ? extractApiError(riwayat.error).message : t("umum.gagal")}
               onRetry={() => void riwayat.refetch()}
             />
           ) : items.length === 0 ? (
-            <EmptyState judul="Belum ada permintaan" deskripsi="Riwayat perubahan akan muncul di sini." />
+            <EmptyState judul={t("perubahan.kosong_judul")} deskripsi={t("perubahan.kosong_deskripsi")} />
           ) : (
             items.map((item) => (
               <article
@@ -317,7 +318,7 @@ export function TournamentChangeRequestPage() {
                 </ul>
 
                 {item.adminNote ? (
-                  <p className="mt-2 text-xs text-warning">Catatan admin: {item.adminNote}</p>
+                  <p className="mt-2 text-xs text-warning">{t("perubahan.catatan_admin", { catatan: item.adminNote ?? "" })}</p>
                 ) : null}
               </article>
             ))

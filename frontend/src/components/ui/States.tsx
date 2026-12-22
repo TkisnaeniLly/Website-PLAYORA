@@ -1,3 +1,5 @@
+import { useBahasa } from "@/app/bahasa";
+
 interface EmptyStateProps {
   judul: string;
   deskripsi?: string;
@@ -28,17 +30,19 @@ export function ErrorState({
   pesan: string;
   onRetry?: () => void;
 }) {
+  const { t } = useBahasa();
+
   return (
     <div
       role="alert"
       data-testid="error-state"
       className="rounded-[var(--radius-card)] border border-danger/40 bg-[#1d1226] px-6 py-12 text-center"
     >
-      <p className="text-base font-semibold text-danger">Gagal memuat data</p>
+      <p className="text-base font-semibold text-danger">{t("umum.gagal")}</p>
       <p className="mt-2 text-sm text-navy-400">{pesan}</p>
       {onRetry ? (
         <button type="button" onClick={onRetry} className="pl-btn-outline mt-5">
-          Coba lagi
+          {t("umum.coba_lagi")}
         </button>
       ) : null}
     </div>

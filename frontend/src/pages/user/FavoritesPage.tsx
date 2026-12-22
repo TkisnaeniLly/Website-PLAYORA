@@ -3,8 +3,10 @@ import { GameCard } from "@/components/ui/GameCard";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { useFavorites } from "@/hooks/usePersonal";
 import { extractApiError } from "@/lib/api";
+import { useBahasa } from "@/app/bahasa";
 
 export function FavoritesPage() {
+  const { t } = useBahasa();
   const { data, isPending, isError, error, refetch } = useFavorites(true);
   const items = data?.items ?? [];
 
@@ -12,15 +14,15 @@ export function FavoritesPage() {
     <section className="playora-container py-6 sm:py-8" data-testid="halaman-favorit">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="pl-title">Favorit saya</h1>
-          <p className="mt-2 text-sm text-muted">Game yang Anda simpan untuk dimainkan nanti.</p>
+          <h1 className="pl-title">{t("favorit.judul")}</h1>
+          <p className="mt-2 text-sm text-muted">{t("favorit.deskripsi")}</p>
         </div>
 
         <Link
           to="/games"
           className="rounded-[var(--radius-control)] border border-line bg-white px-3 py-2 text-xs font-semibold text-navy-800"
         >
-          Jelajahi game
+          {t("favorit.jelajahi")}
         </Link>
       </header>
 
@@ -33,14 +35,14 @@ export function FavoritesPage() {
           </div>
         ) : isError ? (
           <ErrorState
-            pesan={error ? extractApiError(error).message : "Terjadi kesalahan."}
+            pesan={error ? extractApiError(error).message : t("umum.gagal")}
             onRetry={() => void refetch()}
           />
         ) : items.length === 0 ? (
           <EmptyState
-            judul="Belum ada game favorit"
-            deskripsi="Buka halaman game lalu tekan “Simpan sebagai favorit” untuk menambahkannya di sini."
-            aksi={{ label: "Jelajahi game", onClick: () => window.location.assign("/games") }}
+            judul={t("favorit.kosong_judul")}
+            deskripsi={t("favorit.kosong_deskripsi")}
+            aksi={{ label: t("favorit.jelajahi"), onClick: () => window.location.assign("/games") }}
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

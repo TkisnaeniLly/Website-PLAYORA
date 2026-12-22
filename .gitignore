@@ -13,6 +13,10 @@ build/
 .env
 .env.local
 .env.*.local
+# Cadangan/backup .env (mis. .env.bak, .env.old, .env.production.bak)
+.env.*
+.env.bak*
+*.env.bak*
 !.env.example
 
 # Log
@@ -40,3 +44,6 @@ backend/prisma/*.db-journal
 
 # Upload lokal sementara
 uploads/
+
+# Unggahan gambar lokal (backend/storage/uploads)
+backend/storage/uploads/

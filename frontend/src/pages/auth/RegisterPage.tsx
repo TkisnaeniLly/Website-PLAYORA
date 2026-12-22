@@ -2,10 +2,14 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Field } from "@/components/ui/Field";
+import { PlayoraLogo } from "@/components/brand/PlayoraLogo";
 import { useRegister } from "@/hooks/useAuth";
 import { extractApiError } from "@/lib/api";
 
+import { useBahasa } from "@/app/bahasa";
+
 export function RegisterPage() {
+  const { t } = useBahasa();
   const navigate = useNavigate();
   const daftar = useRegister();
   const [nama, setNama] = useState("");
@@ -29,10 +33,11 @@ export function RegisterPage() {
   return (
     <section className="playora-container flex min-h-[70vh] items-center py-10 sm:py-14">
       <div className="mx-auto w-full max-w-md">
-        <span className="pl-eyebrow">Akun PLAYORA</span><h1 className="pl-title mt-3">Daftar akun PLAYORA</h1>
-        <p className="mt-2 text-sm text-navy-400">
-          Akun diperlukan untuk menyimpan favorit, bookmark, dan mengajukan turnamen.
-        </p>
+        <div className="mb-6 text-center">
+          <PlayoraLogo className="mx-auto h-10 sm:h-11" />
+          <h1 className="pl-title mt-4">{t("auth.daftar_judul")}</h1>
+          <p className="mt-2 text-sm text-navy-400">{t("auth.daftar_deskripsi")}</p>
+        </div>
 
         <form
           onSubmit={kirim}
@@ -50,30 +55,30 @@ export function RegisterPage() {
           ) : null}
 
           <Field
-            label="Nama lengkap"
+            label={t("auth.nama_lengkap")}
             name="name"
             autoComplete="name"
             required
             value={nama}
             onChange={(e) => setNama(e.target.value)}
             galat={galatField("name")}
-            placeholder="Nama Anda"
+            placeholder={t("auth.nama_placeholder")}
           />
 
           <Field
-            label="Username"
+            label={t("auth.username")}
             name="username"
             autoComplete="username"
             required
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             galat={galatField("username")}
-            petunjuk="Huruf, angka, dan garis bawah. Minimal 3 karakter."
-            placeholder="nama_pengguna"
+            petunjuk={t("auth.username_petunjuk")}
+            placeholder={t("auth.username_placeholder")}
           />
 
           <Field
-            label="Email"
+            label={t("auth.email")}
             type="email"
             name="email"
             autoComplete="email"
@@ -81,11 +86,11 @@ export function RegisterPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             galat={galatField("email")}
-            placeholder="nama@contoh.id"
+            placeholder={t("auth.email_placeholder")}
           />
 
           <Field
-            label="Kata sandi"
+            label={t("auth.sandi")}
             type="password"
             name="password"
             autoComplete="new-password"
@@ -93,8 +98,9 @@ export function RegisterPage() {
             value={sandi}
             onChange={(e) => setSandi(e.target.value)}
             galat={galatField("password")}
-            petunjuk="Minimal 8 karakter, maksimal 72 karakter."
+            petunjuk={t("auth.sandi_petunjuk")}
             placeholder="••••••••"
+            tampilkanSandi
           />
 
           <button
@@ -102,13 +108,13 @@ export function RegisterPage() {
             disabled={daftar.isPending}
             className="pl-btn w-full"
           >
-            {daftar.isPending ? "Memproses…" : "Daftar"}
+            {daftar.isPending ? t("auth.memproses") : t("auth.daftar")}
           </button>
 
           <p className="text-center text-sm text-muted">
-            Sudah punya akun?{" "}
+            {t("auth.sudah_punya")}{" "}
             <Link to="/login" className="font-semibold text-accent-pink hover:underline">
-              Masuk di sini
+              {t("auth.masuk_di_sini")}
             </Link>
           </p>
         </form>

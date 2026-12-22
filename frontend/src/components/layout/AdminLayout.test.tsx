@@ -87,6 +87,14 @@ describe("AdminLayout", () => {
     expect(dashboard.getAttribute("aria-current")).toBe("page");
   });
 
+  it("menampilkan logo PLAYORA pada pojok kiri atas sidebar admin", () => {
+    renderAdmin();
+
+    const logo = within(screen.getByTestId("sidebar-admin")).getByAltText("PLAYORA");
+    expect(logo.tagName).toBe("IMG");
+    expect(logo.getAttribute("src")).toContain("logo-playora");
+  });
+
   it("menyediakan tombol keluar dan identitas admin", () => {
     renderAdmin();
 
@@ -135,11 +143,11 @@ describe("AdminLayout", () => {
   });
 
   it("halaman kelola hasil tidak menautkan ke rute publik saat gagal", async () => {
-    const sumber = await import("node:fs").then((fs) =>
-      fs.readFileSync(
-        "T:/SRTS_Playora/frontend/src/pages/admin/ManageResultsPage.tsx",
-        "utf8",
-      ),
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const sumber = readFileSync(
+      resolve(process.cwd(), "src/pages/admin/ManageResultsPage.tsx"),
+      "utf8",
     );
 
     expect(sumber).not.toContain('to="/tournaments"');

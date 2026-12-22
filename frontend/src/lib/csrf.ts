@@ -1,5 +1,5 @@
 const CSRF_COOKIE = "playora_csrf";
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000/api/v1";
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5055/api/v1";
 
 export function readCookie(nama: string): string | null {
   const awalan = `${nama}=`;

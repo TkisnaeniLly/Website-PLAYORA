@@ -2,21 +2,25 @@ import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import { FavoriteButton } from "@/components/ui/PersonalButtons";
 import { useGameDetail } from "@/hooks/useGames";
+import { HargaGameSection } from "@/components/ui/HargaGameSection";
 import { extractApiError } from "@/lib/api";
-import { LABEL_KATEGORI, articlePath } from "@/lib/articles";
-
-function formatTanggal(nilai: string | null): string {
-  if (!nilai) return "";
-  return new Date(nilai).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
+import { articlePath } from "@/lib/articles";
+import { useBahasa } from "@/app/bahasa";
+import { KUNCI_KATEGORI_ARTIKEL } from "@/lib/i18n";
 
 export function GameDetailPage() {
+  const { t, tagLocale } = useBahasa();
   const { slug } = useParams<{ slug: string }>();
   const detail = useGameDetail(slug);
+
+  const formatTanggalLokal = (nilai: string | null): string => {
+    if (!nilai) return "";
+    return new Date(nilai).toLocaleDateString(tagLocale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
 
   const tidakDitemukan =
     axios.isAxiosError(detail.error) && detail.error.response?.status === 404;
@@ -33,15 +37,13 @@ export function GameDetailPage() {
   if (tidakDitemukan) {
     return (
       <section className="playora-container py-20 text-center">
-        <h1 className="text-2xl font-bold text-navy-800">Game tidak ditemukan</h1>
-        <p className="mt-2 text-sm text-muted">
-          Game yang Anda cari tidak tersedia atau belum dipublikasikan.
-        </p>
+        <h1 className="text-2xl font-bold text-navy-800">{t("detailgame.tidak_ada")}</h1>
+        <p className="mt-2 text-sm text-muted">{t("detailgame.tidak_ada_pesan")}</p>
         <Link
           to="/games"
           className="mt-6 inline-block rounded-[var(--radius-control)] bg-[#7138F5] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4B1DB8]"
         >
-          Kembali ke katalog
+          {t("detailgame.kembali")}
         </Link>
       </section>
     );
@@ -50,16 +52,16 @@ export function GameDetailPage() {
   if (detail.isError || !detail.data) {
     return (
       <section className="playora-container py-20 text-center">
-        <h1 className="text-xl font-bold text-danger">Gagal memuat detail game</h1>
+        <h1 className="text-xl font-bold text-danger">{t("detailgame.gagal")}</h1>
         <p className="mt-2 text-sm text-muted">
-          {detail.error ? extractApiError(detail.error).message : "Terjadi kesalahan."}
+          {detail.error ? extractApiError(detail.error).message : t("umum.gagal")}
         </p>
         <button
           type="button"
           onClick={() => void detail.refetch()}
           className="mt-6 rounded-[var(--radius-control)] border border-navy-700 px-5 py-2.5 text-sm font-semibold text-navy-800"
         >
-          Coba lagi
+          {t("detailgame.coba_lagi")}
         </button>
       </section>
     );
@@ -103,10 +105,10 @@ export function GameDetailPage() {
 
           <div>
             <Link to="/games" className="text-xs font-semibold uppercase tracking-widest text-accent-pink">
-              ← Kembali ke katalog
+              {t("detailgame.kembali")}
             </Link>
 
-            <span className="pl-eyebrow mt-3 block w-fit">Detail game</span>
+            <span className="pl-eyebrow mt-3 block w-fit">{t("detailgame.eyebrow")}</span>
 
             <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">
               {game.title}
@@ -131,19 +133,19 @@ export function GameDetailPage() {
 
             <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs uppercase tracking-wide text-navy-300">Developer</dt>
+                <dt className="text-xs uppercase tracking-wide text-navy-300">{t("detailgame.developer")}</dt>
                 <dd className="mt-0.5 font-medium">{game.developer ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-navy-300">Publisher</dt>
+                <dt className="text-xs uppercase tracking-wide text-navy-300">{t("detailgame.publisher")}</dt>
                 <dd className="mt-0.5 font-medium">{game.publisher ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-navy-300">Tanggal rilis</dt>
-                <dd className="mt-0.5 font-medium">{formatTanggal(game.releaseDate) || "—"}</dd>
+                <dt className="text-xs uppercase tracking-wide text-navy-300">{t("detailgame.tanggal_rilis")}</dt>
+                <dd className="mt-0.5 font-medium">{formatTanggalLokal(game.releaseDate) || "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-navy-300">Platform</dt>
+                <dt className="text-xs uppercase tracking-wide text-navy-300">{t("detailgame.platform")}</dt>
                 <dd className="mt-0.5 flex flex-wrap gap-1">
                   {game.platforms.length === 0 ? (
                     <span>—</span>
@@ -165,20 +167,22 @@ export function GameDetailPage() {
       </header>
 
       <div className="playora-container grid gap-8 py-10 lg:grid-cols-[1fr_320px]">
-        <section>
-          <h2 className="text-lg font-bold text-navy-800">Tentang game</h2>
-          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink">
-            {game.description}
-          </p>
-        </section>
+        <div className="space-y-8">
+          <section>
+            <h2 className="text-lg font-bold text-navy-800">{t("detailgame.tentang")}</h2>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink">
+              {game.description}
+            </p>
+          </section>
+
+          <HargaGameSection slug={game.slug} />
+        </div>
 
         <aside className="space-y-8">
           <section>
-            <h2 className="text-lg font-bold text-navy-800">Berita & panduan</h2>
+            <h2 className="text-lg font-bold text-navy-800">{t("detailgame.berita")}</h2>
             {game.articles.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">
-                Belum ada artikel yang membahas game ini.
-              </p>
+              <p className="mt-3 text-sm text-muted">{t("detailgame.belum_berita")}</p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {game.articles.map((artikel) => (
@@ -188,10 +192,12 @@ export function GameDetailPage() {
                       className="block rounded-[var(--radius-card)] border border-line bg-white p-4 transition-colors hover:border-navy-300 hover:bg-navy-50"
                     >
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-accent-pink">
-                        {LABEL_KATEGORI[artikel.category] ?? artikel.category}
+                        {KUNCI_KATEGORI_ARTIKEL[artikel.category]
+                          ? t(KUNCI_KATEGORI_ARTIKEL[artikel.category])
+                          : artikel.category}
                       </span>
                       <p className="mt-1 text-sm font-semibold text-navy-800">{artikel.title}</p>
-                      <p className="mt-1 text-xs text-muted">{formatTanggal(artikel.publishedAt)}</p>
+                      <p className="mt-1 text-xs text-muted">{formatTanggalLokal(artikel.publishedAt)}</p>
                     </Link>
                   </li>
                 ))}
@@ -200,9 +206,9 @@ export function GameDetailPage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-bold text-navy-800">Turnamen terkait</h2>
+            <h2 className="text-lg font-bold text-navy-800">{t("detailgame.turnamen")}</h2>
             {game.tournaments.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Belum ada turnamen terpublikasi.</p>
+              <p className="mt-3 text-sm text-muted">{t("detailgame.belum_turnamen")}</p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {game.tournaments.map((turnamen) => (
@@ -212,11 +218,11 @@ export function GameDetailPage() {
                   >
                     <p className="text-sm font-semibold text-navy-800">{turnamen.title}</p>
                     <p className="mt-1 text-xs text-muted">
-                      {turnamen.organizerName} · {formatTanggal(turnamen.startDate)}
+                      {turnamen.organizerName} · {formatTanggalLokal(turnamen.startDate)}
                     </p>
                     {turnamen.prizePool ? (
                       <p className="mt-1 text-xs font-medium text-navy-600">
-                        Hadiah: {turnamen.prizePool}
+                        {t("detailgame.hadiah", { hadiah: turnamen.prizePool })}
                       </p>
                     ) : null}
                   </li>

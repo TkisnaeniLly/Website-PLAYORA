@@ -9,19 +9,34 @@ import {
   WARNA_NOTIFIKASI,
   notificationLink,
 } from "@/lib/account";
+import { useBahasa } from "@/app/bahasa";
+import type { NotificationType } from "@/types/account";
+import type { KunciTerjemahan } from "@/lib/i18n";
 
-function formatTanggal(nilai: string): string {
-  return new Date(nilai).toLocaleString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+const KUNCI_GRUP_NOTIFIKASI: Record<NotificationType, KunciTerjemahan> = {
+  SUBMISSION_CREATED: "notif.grup.pengajuan",
+  SUBMISSION_STATUS_CHANGED: "notif.grup.pengajuan",
+  SUBMISSION_APPROVED: "notif.grup.pengajuan",
+  SUBMISSION_REJECTED: "notif.grup.pengajuan",
+  SUBMISSION_NEEDS_REVISION: "notif.grup.pengajuan",
+  RESULT_APPROVED: "notif.grup.hasil",
+  RESULT_REJECTED: "notif.grup.hasil",
+  CHANGE_REQUEST_APPROVED: "notif.grup.perubahan",
+  CHANGE_REQUEST_REJECTED: "notif.grup.perubahan",
+};
 
 export function NotificationsPage() {
+  const { t, tagLocale } = useBahasa();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const formatTanggal = (nilai: string): string =>
+    new Date(nilai).toLocaleString(tagLocale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   const hanyaBelumDibaca = searchParams.get("unread") === "true";
 
   const pageMentah = Number.parseInt(searchParams.get("page") ?? "1", 10);
@@ -67,10 +82,8 @@ export function NotificationsPage() {
     <section className="playora-container py-6 sm:py-8" data-testid="halaman-notifikasi">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="pl-title">Notifikasi</h1>
-          <p className="mt-2 text-sm text-muted">
-            Perubahan status pengajuan dan hasil turnamen Anda.
-          </p>
+          <h1 className="pl-title">{t("notif.judul")}</h1>
+          <p className="mt-2 text-sm text-muted">{t("notif.deskripsi")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -78,7 +91,7 @@ export function NotificationsPage() {
             data-testid="jumlah-belum-dibaca"
             className="rounded-full bg-navy-100 px-3 py-1 text-xs font-semibold text-navy-700"
           >
-            {belumDibaca} belum dibaca
+            {t("notif.belum_dibaca", { jumlah: belumDibaca })}
           </span>
 
           <button
@@ -88,7 +101,7 @@ export function NotificationsPage() {
             onClick={() => tandaiSemua.mutate()}
             className="rounded-[var(--radius-control)] border border-line bg-white px-3 py-2 text-xs font-semibold text-navy-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {tandaiSemua.isPending ? "Memproses…" : "Tandai semua dibaca"}
+            {tandaiSemua.isPending ? t("notif.memproses") : t("notif.tandai_semua")}
           </button>
 
           <Link
@@ -96,7 +109,7 @@ export function NotificationsPage() {
             data-testid="tautan-pengaturan-notifikasi"
             className="rounded-[var(--radius-control)] border border-line bg-white px-3 py-2 text-xs font-semibold text-navy-800 sm:hidden"
           >
-            Pengaturan akun
+            {t("notif.pengaturan_akun")}
           </Link>
         </div>
       </header>
@@ -146,15 +159,11 @@ export function NotificationsPage() {
           />
         ) : (daftar.data?.items.length ?? 0) === 0 ? (
           <EmptyState
-            judul="Tidak ada notifikasi"
-            deskripsi={
-              hanyaBelumDibaca
-                ? "Semua notifikasi sudah dibaca."
-                : "Notifikasi akan muncul saat status pengajuan atau hasil turnamen berubah."
-            }
+            judul={t("notif.kosong_judul")}
+            deskripsi={hanyaBelumDibaca ? t("notif.kosong_semua") : t("notif.kosong_umum")}
             aksi={
               hanyaBelumDibaca
-                ? { label: "Lihat semua", onClick: () => ubahFilter(false) }
+                ? { label: t("notif.lihat_semua"), onClick: () => ubahFilter(false) }
                 : undefined
             }
           />
@@ -179,7 +188,9 @@ export function NotificationsPage() {
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${WARNA_NOTIFIKASI[notif.type]}`}
                     >
-                      {KELOMPOK_NOTIFIKASI[notif.type]}
+                      {KUNCI_GRUP_NOTIFIKASI[notif.type]
+                        ? t(KUNCI_GRUP_NOTIFIKASI[notif.type])
+                        : KELOMPOK_NOTIFIKASI[notif.type]}
                     </span>
                     <span className="text-xs text-muted">{formatTanggal(notif.createdAt)}</span>
                   </div>
@@ -200,7 +211,7 @@ export function NotificationsPage() {
                         to={tujuan}
                         className="font-semibold text-navy-700 hover:underline"
                       >
-                        Buka detail →
+                        {t("notif.buka_detail")}
                       </Link>
                     ) : null}
 
@@ -212,10 +223,10 @@ export function NotificationsPage() {
                         onClick={() => tandai.mutate(notif.id)}
                         className="font-semibold text-navy-600 hover:underline disabled:opacity-50"
                       >
-                        Tandai dibaca
+                        {t("notif.tandai_dibaca")}
                       </button>
                     ) : (
-                      <span className="text-muted">Sudah dibaca</span>
+                      <span className="text-muted">{t("notif.sudah_dibaca")}</span>
                     )}
                   </div>
                 </li>

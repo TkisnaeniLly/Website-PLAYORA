@@ -5,7 +5,7 @@ import { daftarGame, detailGame, filterKatalog } from "./games.service";
 
 export async function getGames(_req: Request, res: Response): Promise<void> {
   const query = res.locals.query as ListGamesQuery;
-  const hasil = await daftarGame(query);
+  const hasil = await daftarGame(query, query.lang);
 
   sendSuccess(res, { items: hasil.items }, 200, {
     page: hasil.page,
@@ -24,7 +24,9 @@ export async function getGameDetail(req: Request, res: Response): Promise<void> 
     return;
   }
 
-  const game = await detailGame(slug);
+  // Detail game dibaca langsung dari path; bahasa diambil dari query.
+  const bahasa = req.query.lang === "en" ? "en" : "id";
+  const game = await detailGame(slug, bahasa);
   sendSuccess(res, { game });
 }
 

@@ -21,7 +21,9 @@ untuk gamer Indonesia. Website responsif berbahasa Indonesia.
 | Autentikasi | JWT (HttpOnly cookie) + CSRF signed double-submit |
 | Hashing kata sandi | bcryptjs |
 | Pengujian | Vitest (+ Supertest untuk API, Testing Library untuk UI) |
-| Upload gambar | Cloudinary (belum diaktifkan pada tahap ini) |
+| Upload gambar | Penyimpanan lokal (`backend/storage/uploads`) |
+| Impor katalog | RAWG API (metadata game) |
+| Harga & promo | CheapShark API (tanpa API key) |
 
 ## Prasyarat
 
@@ -216,6 +218,20 @@ SRTS_Playora/
 Endpoint admin (`/admin/*`) dilindungi `authenticate` + `authorize("ADMIN")`.
 Peran **selalu** dibaca ulang dari database pada setiap request, bukan dari klaim
 token — sehingga perubahan peran atau penonaktifan akun langsung berlaku.
+
+### Pengalihan setelah masuk
+
+Frontend memilih halaman tujuan lewat `src/lib/authRedirect.ts`:
+
+| Peran | Kondisi | Tujuan |
+| --- | --- | --- |
+| `ADMIN` | selalu | `/admin` (panel admin), atau halaman `/admin/...` yang tadi dituju |
+| `USER` | ada halaman asal non-admin | halaman asal tersebut |
+| `USER` | tidak ada halaman asal, atau asalnya `/admin/...` | `/` |
+
+Dengan begitu administrator yang baru masuk langsung berada di panel admin, tanpa
+melewati antarmuka pengguna umum. Membuka `/login` saat sesi masih aktif juga
+mengalihkan ke tujuan yang sama, sehingga form masuk tidak ditampilkan ulang.
 
 ### Cookie
 
@@ -676,24 +692,207 @@ Ketentuan:
 
 Halaman: `/admin` (dashboard), `/admin/games`, `/admin/articles`, `/admin/users`.
 
-## Unggah Gambar (Cloudinary)
+## Unggah Gambar (penyimpanan lokal)
 
 | Method | Path | Keterangan |
 | --- | --- | --- |
-| `GET` | `/me/uploads/status` | Apakah unggahan aktif di server ini |
+| `GET` | `/me/uploads/status` | Selalu `aktif: true` (tidak butuh konfigurasi) |
 | `POST` | `/me/uploads/avatar` | Unggah avatar (data URL base64, maks 2 MB) |
 | `POST` | `/admin/uploads` | Unggah sampul/thumbnail konten |
 
-Unggahan memakai **REST API Cloudinary secara langsung** (tanpa SDK, tanpa
-dependency baru). Format yang diizinkan: JPEG, PNG, WebP, GIF.
+Gambar disimpan di disk server pada `backend/storage/uploads/<folder>/` dan
+disajikan statis lewat `GET /uploads/<folder>/<berkas>`. Format yang diizinkan:
+JPEG, PNG, WebP, GIF. Nama berkas memakai hash isi + sufiks acak, sehingga nama
+asli dari klien tidak pernah dipakai (aman dari path traversal).
 
-**Belum aktif secara bawaan**: bila `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
-atau `CLOUDINARY_API_SECRET` kosong di `backend/.env`, endpoint membalas `400`
-dengan pesan konfigurasi dan tombol unggah **tidak ditampilkan** di antarmuka.
+URL publik dibentuk dari `PUBLIC_BASE_URL` (default `http://localhost:5055`).
+Isi dengan domain produksi saat deploy. Folder `backend/storage/uploads/` tidak
+di-commit (lihat `.gitignore`) — sertakan langkah backup folder ini saat deploy.
+
+## Impor Katalog Game & Harga/Promo
+
+Dua sumber eksternal dengan pembagian tanggung jawab yang tegas:
+
+| Data | Sumber | Kapan |
+| --- | --- | --- |
+| Metadata katalog (judul, genre, developer, publisher, tanggal rilis, platform, cover) | **RAWG** | Sekali jalan / manual |
+| Harga & promo per toko | **CheapShark** | Berulang (dapat dijadwalkan) |
+
+Semua rute impor khusus **ADMIN**. Impor berjalan di server, sehingga API key
+tidak pernah bocor ke browser. Setiap eksekusi dicatat di `game_import_runs`.
+
+| Method | Path | Keterangan |
+| --- | --- | --- |
+| `GET` | `/admin/game-import/status` | Apakah `RAWG_API_KEY` sudah diisi |
+| `POST` | `/admin/game-import/catalog` | Impor katalog dari RAWG |
+| `POST` | `/admin/game-import/prices` | Impor harga/promo dari CheapShark |
+| `GET` | `/admin/game-import/runs` | Riwayat eksekusi impor |
+
+Body `POST /admin/game-import/catalog`:
+
+| Field | Default | Keterangan |
+| --- | --- | --- |
+| `jumlah` | `20` | 1–200 game per permintaan |
+| `urutkan` | `-added` | `-added`, `-rating`, `-metacritic`, `-released`, `name` |
+| `lengkap` | `false` | Ambil detail per game (developer/publisher/deskripsi) |
+| `terbitkan` | `false` | `false` → masuk `DRAFT` agar dikurasi admin dulu |
+| `unduhCover` | `true` | Unduh cover ke penyimpanan lokal |
+
+Body `POST /admin/game-import/prices`:
+
+| Field | Default | Keterangan |
+| --- | --- | --- |
+| `jumlah` | `40` | 1–200 promo |
+| `tokoId` | — | ID toko CheapShark (mis. `1` = Steam) |
+| `maksHarga` | — | Harga maksimum (USD) |
+| `termasukSemuaGame` | `false` | `true` → ambil harga termurah untuk **semua** game katalog, bukan hanya yang sedang promo |
+
+Prinsip yang dipegang:
+
+- **Idempoten.** Game dicocokkan lewat `game_sources` (`provider` + `external_id`),
+  bukan judul, sehingga impor ulang memperbarui dan tidak menggandakan.
+- **Tidak menimpa kurasi admin.** Saat impor ulang, hanya fakta dari sumber
+  (developer, publisher, tanggal rilis, platform) yang disegarkan; deskripsi,
+  genre, cover, dan `isPopular` yang sudah diedit admin dibiarkan.
+- **Tahan kegagalan.** Satu item gagal tidak menggagalkan seluruh proses;
+  status run menjadi `PARTIAL`, rinciannya ada di `error_message`.
+- **Harga dalam USD.** Kurs tidak dikonversi. UI wajib menampilkan label mata uang.
+- CheapShark hanya melacak game yang dijual di toko PC. Game mobile/eksklusif
+  konsol (mis. Mobile Legends, Valorant, Zelda) memang tidak akan ditemukan —
+  itu bukan error, hanya dilewati.
+
+Endpoint publik (membaca database, **tidak** memanggil API saat request):
+
+| Method | Path | Keterangan |
+| --- | --- | --- |
+| `GET` | `/games/meta/promo` | Daftar promo (`minimalDiskon`, `toko`, `maksHarga`, paginasi) |
+| `GET` | `/games/meta/stores` | Daftar toko aktif untuk filter |
+| `GET` | `/games/:slug/prices` | Semua harga & promo satu game + `termurah` |
+
+### Halaman Promo & Harga (frontend)
+
+Data harga/promo kini punya antarmuka publik:
+
+| Rute | Isi |
+| --- | --- |
+| `/promo` | Daftar promo lintas game. Filter: toko, minimal diskon, harga maksimum; ada paginasi. Tautan menu **Promo & Harga** di sidebar. |
+| `/games/:slug` | Bagian **Harga & Promo** otomatis tampil di bawah deskripsi game, menandai toko termurah dan promo aktif. |
+
+Komponen: `components/ui/PromoCard.tsx`, `components/ui/Harga.tsx` (`BarisHarga`,
+`LencanaDiskon`), `components/ui/HargaGameSection.tsx`. Data diambil lewat
+`hooks/useHarga.ts` dari endpoint di atas — halaman tetap cepat karena server
+hanya membaca database, bukan memanggil CheapShark saat request.
+
+Harga ditampilkan dengan `Intl.NumberFormat` sesuai bahasa (USD, bukan Rupiah),
+dan label mata uang selalu disertakan agar tidak menyesatkan.
+
+### Menjadwalkan pembaruan harga
+
+Karena harga berubah setiap hari, jalankan impor harga secara berkala. Contoh
+cron harian pukul 03.00 (butuh cookie admin, jadi paling praktis dipanggil dari
+skrip admin atau job internal):
+
+```bash
+# ringkasan: impor harga untuk semua game katalog
+curl -X POST http://localhost:5055/api/v1/admin/game-import/prices \
+  -H "Content-Type: application/json" \
+  -H "Origin: http://localhost:5173" \
+  -H "X-CSRF-Token: <token>" -b cookies.txt \
+  -d '{"termasukSemuaGame":true,"jumlah":100}'
+```
 
 
 **Email tidak dapat diubah** pada tahap ini karena memerlukan alur verifikasi email
 yang belum dibangun. UI menampilkannya sebagai informasi, bukan kolom input.
+
+## Pilihan Bahasa (ID / EN)
+
+Antarmuka tersedia dalam **Bahasa Indonesia** dan **English**. Tombol `ID` / `EN`
+ada di header, dan pilihan disimpan di `localStorage` (`playora.locale`) sehingga
+tetap tersimpan pada kunjungan berikutnya. Atribut `<html lang>` ikut diperbarui
+agar pembaca layar dan mesin pencari membaca bahasa yang benar.
+
+**Cakupan:** teks antarmuka **dan** konten dari database — judul/isi artikel serta
+judul/deskripsi game ikut berubah bahasa.
+
+### Konten database (ID + EN)
+
+Konten disimpan di kolom utama (Indonesia) ditambah kolom terjemahan:
+
+| Tabel | Kolom utama | Terjemahan |
+| --- | --- | --- |
+| `games` | `title`, `description` | `title_en`, `description_en` |
+| `articles` | `title`, `excerpt`, `content` | `title_en`, `excerpt_en`, `content_en` |
+
+Alur:
+
+1. **Terjemahan otomatis saat simpan.** Bila admin menyimpan artikel/game tanpa
+   mengisi kolom EN, backend menerjemahkan otomatis (Indonesia → Inggris) lewat
+   `backend/src/utils/penerjemah.ts`. Kolom EN tetap bisa diisi/diedit manual di
+   form admin, dan hasil otomatis tidak akan menimpa isian manual.
+2. **Fallback aman.** Bila terjemahan gagal (mis. server tanpa internet), konten
+   tetap tersimpan dan pengunjung bahasa Inggris melihat versi Indonesia — UI
+   tidak pernah kosong.
+3. **Pembacaan sesuai bahasa.** Endpoint publik menerima query `?lang=id|en`:
+
+```bash
+GET /api/v1/games?lang=en
+GET /api/v1/games/elden-ring?lang=en
+GET /api/v1/articles?lang=en
+GET /api/v1/articles/:slug?lang=en
+```
+
+Frontend mengirim bahasa aktif secara otomatis (lihat `hooks/useGames.ts` dan
+`hooks/useArticles.ts`), dan React Query memuat ulang daftar/detail ketika
+pengguna menekan tombol ID/EN. Pencarian mencakup judul Indonesia **dan** Inggris.
+
+Game hasil impor RAWG langsung mengisi kolom EN karena datanya memang berbahasa
+Inggris. Untuk data lama, terjemahan dapat diisi ulang lewat form admin.
+
+### Cakupan halaman
+
+Seluruh halaman yang dilihat pengunjung dan pengguna sudah mengikuti bahasa aktif:
+
+| Area | Halaman |
+| --- | --- |
+| Publik | Beranda, Katalog game, Detail game, Berita, Panduan, Detail artikel, Turnamen, Detail turnamen, Promo & Harga |
+| Komunitas | Daftar diskusi, Detail diskusi (termasuk komentar & waktu relatif) |
+| Akun | Masuk, Daftar, Pengaturan akun, Favorit, Tersimpan, Notifikasi |
+| Turnamen pengguna | Pengajuan saya, Detail pengajuan, Form pengajuan, Permintaan perubahan |
+
+Label domain ikut diterjemahkan lewat peta kunci: kategori artikel, status
+turnamen, status pengajuan, kategori komunitas, dan kelompok notifikasi. Format
+tanggal dan waktu memakai `tagLocale` aktif, dan waktu relatif komunitas
+("2 jam lalu" / "2 h ago") juga menyesuaikan bahasa.
+
+Panel admin sengaja tetap berbahasa Indonesia karena dipakai pengelola internal.
+
+> Layanan terjemahan memakai endpoint Google Translate tanpa kunci API (gratis,
+> tanpa SLA). Bila layanan berubah, cukup ganti implementasi di
+> `backend/src/utils/penerjemah.ts`; bagian lain tidak terpengaruh.
+
+Berkas utama:
+
+| Berkas | Isi |
+| --- | --- |
+| `frontend/src/lib/i18n.ts` | Kamus `id`/`en`, tipe kunci, pemetaan nilai domain → kunci |
+| `frontend/src/app/bahasa.tsx` | `BahasaProvider` + hook `useBahasa()` (`t`, `locale`, `setLocale`, `tagLocale`) |
+| `frontend/src/components/layout/LanguageSwitcher.tsx` | Tombol pilih bahasa (`radiogroup` agar terbaca pembaca layar) |
+
+Menambah teks baru:
+
+```tsx
+const { t } = useBahasa();
+t("nav.beranda");                       // "Beranda" / "Home"
+t("header.menu_profil_notif", { jumlah: 3 }); // placeholder {jumlah}
+```
+
+Tambahkan kunci yang sama di **kedua** bahasa. Test `src/lib/i18n.test.ts`
+memastikan tidak ada kunci yang tertinggal atau placeholder yang berbeda, sehingga
+UI tidak pernah menampilkan teks kosong. `useBahasa()` di luar provider jatuh ke
+bahasa Indonesia, jadi komponen tunggal tetap bisa dirender di unit test.
+
+Format tanggal otomatis mengikuti bahasa lewat `tagLocale` (`id-ID` / `en-US`).
 
 ## Konvensi API
 
@@ -749,8 +948,8 @@ Kode error: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
 Keduanya memakai **Vitest**.
 
 ```bash
-cd backend  && npm test    # 304 test: unit + API (Supertest)
-cd frontend && npm test    # 162 test: utilitas + komponen (Testing Library)
+cd backend  && npm test    # 310 test: unit + API (Supertest)
+cd frontend && npm test    # 290 test: utilitas + komponen + halaman (Testing Library)
 ```
 
 **Test backend memakai database terpisah** `playora_test` yang dibuat otomatis
@@ -794,6 +993,22 @@ Rincian cakupan:
 | `src/components/layout/Sidebar.test.tsx` | Sidebar hanya menu utama + ajakan Discord, tanpa blok Akun saya |
 | `src/components/layout/Header.test.tsx` | Fitur akun & badge notifikasi di dropdown profil |
 | `src/pages/public/TournamentsPage.test.tsx` | Tombol ajukan turnamen untuk anggota, ajakan masuk untuk tamu |
+| `src/pages/public/HomePage.test.tsx` | Hero game populer, grid game & berita, keadaan kosong/memuat |
+| `src/pages/public/GamesPage.test.tsx` | Katalog, filter platform/genre, hasil kosong, galat + coba lagi, pencarian |
+| `src/pages/public/GameDetailPage.test.tsx` | Detail game, artikel & turnamen terkait, 404, keadaan memuat |
+| `src/pages/public/ArticleListPage.test.tsx` | Daftar berita, kartu artikel, kategori per tipe, hasil kosong |
+| `src/pages/public/ArticleDetailPage.test.tsx` | Isi artikel, penulis & kategori, game terkait, 404 |
+| `src/pages/public/TournamentDetailPage.test.tsx` | Info turnamen, pendaftaran eksternal, hasil/pemenang, 404 |
+| `src/pages/community/CommunityPage.test.tsx` | Daftar diskusi, form untuk pengguna login, ajakan masuk tamu, kosong |
+| `src/pages/community/CommunityDetailPage.test.tsx` | Detail postingan, suka & komentar, form komentar, tamu |
+| `src/pages/user/FavoritesPage.test.tsx` | Daftar favorit ID/EN, keadaan kosong |
+| `src/pages/user/BookmarksPage.test.tsx` | Daftar simpanan, hapus, keadaan kosong |
+| `src/pages/user/NotificationsPage.test.tsx` | Daftar notifikasi, tandai dibaca/semua, filter belum dibaca, kosong |
+| `src/pages/user/AccountSettingsPage.test.tsx` | Form profil & kata sandi, email statis, menu akun, galat |
+| `src/pages/user/MySubmissionsPage.test.tsx` | Daftar pengajuan, filter status, catatan admin, tautan detail, kosong |
+| `src/pages/user/SubmissionDetailPage.test.tsx` | Rincian pengajuan, tautan pendaftaran, 404, memuat |
+| `src/pages/user/SubmitTournamentPage.test.tsx` | Form pengajuan, katalog game, tombol kirim & status memproses |
+| `src/pages/user/TournamentChangeRequestPage.test.tsx` | Form perubahan, riwayat & ringkasan, catatan admin, payload terkirim |
 | `src/pages/admin/AdminTournamentsPage.test.tsx` | Tiga tab pengelolaan turnamen, tab aktif, panel yang dirender |
 | `src/pages/admin/AdminSubmissionsPage.test.tsx` | Pratinjau detail pengajuan sebelum keputusan admin |
 | `src/pages/admin/AdminCommunityPage.test.tsx` | Dua tab kelola komunitas, tab aktif, panel ruang Discord |

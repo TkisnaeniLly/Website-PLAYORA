@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../config/prisma";
 import { ApiError } from "../../utils/ApiError";
+import { terjemahkanAman } from "../../utils/penerjemah";
 import type { AuthUser } from "../../types/auth";
 import type {
   AdminArticleInput,
@@ -17,6 +18,8 @@ const PILIHAN_GAME = {
   slug: true,
   genre: true,
   description: true,
+  titleEn: true,
+  descriptionEn: true,
   developer: true,
   publisher: true,
   releaseDate: true,
@@ -34,6 +37,9 @@ const PILIHAN_ARTIKEL = {
   slug: true,
   excerpt: true,
   content: true,
+  titleEn: true,
+  excerptEn: true,
+  contentEn: true,
   category: true,
   thumbnailUrl: true,
   status: true,
@@ -52,6 +58,38 @@ function keSlug(nilai: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 220);
+}
+
+/**
+ * Menentukan nilai kolom terjemahan saat menyimpan.
+ *
+ * Aturan per pasangan [nilaiEnYangDikirim, teksSumber]:
+ *  - Kolom EN diisi admin (string tidak kosong) → pakai apa adanya.
+ *  - Teks sumber tidak berubah (tidak dikirim) → `undefined`, biarkan nilai lama.
+ *  - Teks sumber ada tetapi kolom EN kosong → terjemahkan otomatis; bila gagal,
+ *    `null` (UI jatuh ke bahasa Indonesia) dan penyimpanan tetap berhasil.
+ */
+async function terjemahkanBilaKosong(
+  pasangan: [string | null | undefined, string | null | undefined][],
+): Promise<(string | null | undefined)[]> {
+  const hasil: (string | null | undefined)[] = [];
+
+  for (const [nilaiEn, sumber] of pasangan) {
+    const en = nilaiEn?.trim();
+    if (en) {
+      hasil.push(en);
+      continue;
+    }
+
+    if (sumber === undefined) {
+      hasil.push(undefined);
+      continue;
+    }
+
+    hasil.push(await terjemahkanAman(sumber ?? ""));
+  }
+
+  return hasil;
 }
 
 function keCatch(error: unknown): never {
@@ -86,11 +124,19 @@ export async function daftarGameAdmin(query: AdminListQuery) {
 
 export async function buatGame(input: AdminGameInput) {
   try {
+    // Terjemahan otomatis bila admin tidak mengisi kolom EN.
+    const [titleEn, descriptionEn] = await terjemahkanBilaKosong([
+      [input.titleEn, input.title],
+      [input.descriptionEn, input.description],
+    ]);
+
     return await prisma.game.create({
       data: {
         title: input.title,
         slug: input.slug || keSlug(input.title),
         description: input.description,
+        titleEn,
+        descriptionEn,
         genre: input.genre,
         developer: input.developer ?? null,
         publisher: input.publisher ?? null,
@@ -124,12 +170,20 @@ export async function ubahGame(id: string, input: AdminGameUpdateInput) {
         }
       }
 
+      // Hanya terjemahkan ulang bila teks sumber berubah dan kolom EN tidak diisi.
+      const [titleEn, descriptionEn] = await terjemahkanBilaKosong([
+        [input.titleEn, input.title],
+        [input.descriptionEn, input.description],
+      ]);
+
       return tx.game.update({
         where: { id },
         data: {
           ...(input.title !== undefined ? { title: input.title } : {}),
           ...(input.slug !== undefined ? { slug: input.slug } : {}),
           ...(input.description !== undefined ? { description: input.description } : {}),
+          ...(titleEn !== undefined ? { titleEn } : {}),
+          ...(descriptionEn !== undefined ? { descriptionEn } : {}),
           ...(input.genre !== undefined ? { genre: input.genre } : {}),
           ...(input.developer !== undefined ? { developer: input.developer || null } : {}),
           ...(input.publisher !== undefined ? { publisher: input.publisher || null } : {}),
@@ -190,12 +244,21 @@ export async function daftarArtikelAdmin(query: AdminListQuery) {
 
 export async function buatArtikel(admin: AuthUser, input: AdminArticleInput) {
   try {
+    const [titleEn, excerptEn, contentEn] = await terjemahkanBilaKosong([
+      [input.titleEn, input.title],
+      [input.excerptEn, input.excerpt],
+      [input.contentEn, input.content],
+    ]);
+
     return await prisma.article.create({
       data: {
         title: input.title,
         slug: input.slug || keSlug(input.title),
         excerpt: input.excerpt || null,
         content: input.content,
+        titleEn,
+        excerptEn,
+        contentEn,
         category: input.category,
         thumbnailUrl: input.thumbnailUrl || null,
         status: input.status,
@@ -220,6 +283,12 @@ export async function ubahArtikel(id: string, input: AdminArticleUpdateInput) {
   if (!ada) throw ApiError.notFound("Artikel tidak ditemukan.");
 
   try {
+    const [titleEn, excerptEn, contentEn] = await terjemahkanBilaKosong([
+      [input.titleEn, input.title],
+      [input.excerptEn, input.excerpt],
+      [input.contentEn, input.content],
+    ]);
+
     return await prisma.article.update({
       where: { id },
       data: {
@@ -227,6 +296,9 @@ export async function ubahArtikel(id: string, input: AdminArticleUpdateInput) {
         ...(input.slug !== undefined ? { slug: input.slug } : {}),
         ...(input.excerpt !== undefined ? { excerpt: input.excerpt || null } : {}),
         ...(input.content !== undefined ? { content: input.content } : {}),
+        ...(titleEn !== undefined ? { titleEn } : {}),
+        ...(excerptEn !== undefined ? { excerptEn } : {}),
+        ...(contentEn !== undefined ? { contentEn } : {}),
         ...(input.category !== undefined ? { category: input.category } : {}),
         ...(input.thumbnailUrl !== undefined ? { thumbnailUrl: input.thumbnailUrl || null } : {}),
         ...(input.gameId !== undefined ? { gameId: input.gameId || null } : {}),

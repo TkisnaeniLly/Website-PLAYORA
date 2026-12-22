@@ -57,21 +57,26 @@ export function buildCommunityParams(
 }
 
 /** Waktu relatif singkat untuk feed komunitas. */
-export function waktuRelatif(nilai: string, sekarang: Date = new Date()): string {
+export function waktuRelatif(
+  nilai: string,
+  sekarang: Date = new Date(),
+  bahasa: "id" | "en" = "id",
+): string {
   const waktu = new Date(nilai).getTime();
   if (Number.isNaN(waktu)) return "—";
 
   const selisihDetik = Math.max(0, Math.floor((sekarang.getTime() - waktu) / 1000));
+  const en = bahasa === "en";
 
-  if (selisihDetik < 60) return "baru saja";
+  if (selisihDetik < 60) return en ? "just now" : "baru saja";
   const menit = Math.floor(selisihDetik / 60);
-  if (menit < 60) return `${menit} menit lalu`;
+  if (menit < 60) return en ? `${menit} min ago` : `${menit} menit lalu`;
   const jam = Math.floor(menit / 60);
-  if (jam < 24) return `${jam} jam lalu`;
+  if (jam < 24) return en ? `${jam} h ago` : `${jam} jam lalu`;
   const hari = Math.floor(jam / 24);
-  if (hari < 30) return `${hari} hari lalu`;
+  if (hari < 30) return en ? `${hari} d ago` : `${hari} hari lalu`;
 
-  return new Date(nilai).toLocaleDateString("id-ID", {
+  return new Date(nilai).toLocaleDateString(en ? "en-US" : "id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",

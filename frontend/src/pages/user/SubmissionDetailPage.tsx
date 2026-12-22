@@ -12,7 +12,10 @@ import {
 import { formatRentangTanggal, formatTanggal } from "@/lib/tournaments";
 import type { SubmissionFormValues } from "@/types/submissions";
 
+import { useBahasa } from "@/app/bahasa";
+
 export function SubmissionDetailPage() {
+  const { t, tagLocale } = useBahasa();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const detail = useSubmissionDetail(id);
@@ -54,15 +57,13 @@ export function SubmissionDetailPage() {
   if (tidakDitemukan) {
     return (
       <section className="playora-container py-20 text-center">
-        <h1 className="text-2xl font-bold text-navy-800">Pengajuan tidak ditemukan</h1>
-        <p className="mt-2 text-sm text-muted">
-          Pengajuan ini tidak tersedia atau bukan milik Anda.
-        </p>
+        <h1 className="text-2xl font-bold text-navy-800">{t("detailpengajuan.tidak_ada")}</h1>
+        <p className="mt-2 text-sm text-muted">{t("detailpengajuan.tidak_ada_pesan")}</p>
         <Link
           to="/tournaments/submissions"
           className="mt-6 inline-block rounded-[var(--radius-control)] bg-[#7138F5] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4B1DB8]"
         >
-          Kembali
+          {t("detailpengajuan.kembali")}
         </Link>
       </section>
     );
@@ -71,9 +72,9 @@ export function SubmissionDetailPage() {
   if (detail.isError || !detail.data) {
     return (
       <section className="playora-container py-20 text-center">
-        <h1 className="text-xl font-bold text-danger">Gagal memuat pengajuan</h1>
+        <h1 className="text-xl font-bold text-danger">{t("detailpengajuan.gagal")}</h1>
         <p className="mt-2 text-sm text-muted">
-          {detail.error ? extractApiError(detail.error).message : "Terjadi kesalahan."}
+          {detail.error ? extractApiError(detail.error).message : t("umum.gagal")}
         </p>
       </section>
     );
@@ -144,10 +145,10 @@ export function SubmissionDetailPage() {
                     to={`/tournaments/${pengajuan.tournament.slug}`}
                     className="font-semibold text-navy-700 underline"
                   >
-                    Lihat turnamen publik
+                    {t("detailpengajuan.lihat_publik")}
                   </Link>
                 ) : (
-                  <span className="text-muted">Menunggu publikasi admin.</span>
+                  <span className="text-muted">{t("detailpengajuan.menunggu_publikasi")}</span>
                 )}
                 {" · "}
                 <Link
@@ -155,7 +156,7 @@ export function SubmissionDetailPage() {
                   data-testid="kelola-hasil-penyelenggara"
                   className="font-semibold text-navy-700 underline"
                 >
-                  Kelola hasil
+                  {t("detailpengajuan.kelola_hasil")}
                 </Link>
               </>
             ) : null}
@@ -164,10 +165,10 @@ export function SubmissionDetailPage() {
 
         {modeEdit && dapatDiajukanUlang(pengajuan.status) ? (
           <div className="mt-6">
-            <h2 className="mb-3 text-lg font-bold text-navy-800">Perbaiki pengajuan</h2>
+            <h2 className="mb-3 text-lg font-bold text-navy-800">{t("detailpengajuan.perbaiki")}</h2>
             <TournamentForm
               awal={awal}
-              labelTombol="Simpan dan kirim ulang"
+              labelTombol={t("detailpengajuan.simpan_ulang")}
               sedangProses={perbarui.isPending}
               galat={perbarui.error}
               onSubmit={kirimPerbaikan}
@@ -177,47 +178,47 @@ export function SubmissionDetailPage() {
           <div className="mt-6 space-y-4 rounded-[var(--radius-card)] border border-line bg-white p-6">
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted">Penyelenggara</dt>
+                <dt className="text-xs uppercase tracking-wide text-muted">{t("detailpengajuan.penyelenggara")}</dt>
                 <dd className="mt-0.5 font-medium text-ink">{pengajuan.organizerName}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted">Jadwal</dt>
+                <dt className="text-xs uppercase tracking-wide text-muted">{t("detailpengajuan.jadwal")}</dt>
                 <dd className="mt-0.5 font-medium text-ink">
-                  {formatRentangTanggal(pengajuan.startDate, pengajuan.endDate)}
+                  {formatRentangTanggal(pengajuan.startDate, pengajuan.endDate, tagLocale)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted">Format</dt>
+                <dt className="text-xs uppercase tracking-wide text-muted">{t("detailpengajuan.format")}</dt>
                 <dd className="mt-0.5 font-medium text-ink">{pengajuan.format ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted">Jumlah tim</dt>
+                <dt className="text-xs uppercase tracking-wide text-muted">{t("detailpengajuan.jumlah_tim")}</dt>
                 <dd className="mt-0.5 font-medium text-ink">
                   {pengajuan.teamCount ?? "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted">Hadiah</dt>
+                <dt className="text-xs uppercase tracking-wide text-muted">{t("detailpengajuan.hadiah")}</dt>
                 <dd className="mt-0.5 font-medium text-ink">{pengajuan.prizePool ?? "—"}</dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted">
-                  Batas pendaftaran
+                  {t("detailpengajuan.batas_daftar")}
                 </dt>
                 <dd className="mt-0.5 font-medium text-ink">
-                  {formatTanggal(pengajuan.registrationDeadline)}
+                  {formatTanggal(pengajuan.registrationDeadline, tagLocale)}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-wide text-muted">
-                  Metode pendaftaran
+                  {t("detailpengajuan.metode")}
                 </dt>
                 <dd className="mt-0.5 font-medium text-ink">
                   {pengajuan.registrationMethod ?? "—"}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted">Kontak</dt>
+                <dt className="text-xs uppercase tracking-wide text-muted">{t("detailpengajuan.kontak")}</dt>
                 <dd className="mt-0.5 break-words font-medium text-ink">
                   {pengajuan.contact ?? "—"}
                 </dd>
@@ -226,7 +227,7 @@ export function SubmissionDetailPage() {
 
             {pengajuan.registrationUrl ? (
               <p className="break-words text-sm text-navy-700">
-                Tautan:{" "}
+                {t("detailpengajuan.tautan")}{" "}
                 <a
                   href={pengajuan.registrationUrl}
                   target="_blank"

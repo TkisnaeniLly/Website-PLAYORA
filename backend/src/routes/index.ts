@@ -16,6 +16,8 @@ import {
 } from "../modules/tournament-management/management.routes";
 import { adminManagementRoutes } from "../modules/admin-management/admin-management.routes";
 import { adminUploadRoutes, uploadRoutes } from "../modules/uploads/uploads.routes";
+import { adminGameImportRoutes } from "../modules/game-import/game-import.routes";
+import { hargaRoutes } from "../modules/game-import/harga.routes";
 import {
   adminChangeRequestRoutes,
   changeRequestRoutes,
@@ -35,6 +37,7 @@ export const apiRouter = Router();
 
 apiRouter.use("/health", healthRoutes);
 apiRouter.use("/auth", authRoutes);
+apiRouter.use("/games", hargaRoutes);
 apiRouter.use("/games", gameRoutes);
 apiRouter.use("/articles", articleRoutes);
 apiRouter.use("/tournaments", managedTournamentRoutes);
@@ -52,6 +55,7 @@ apiRouter.use("/admin/tournaments", adminTournamentRoutes);
 apiRouter.use("/admin/discord-rooms", adminDiscordRoomRoutes);
 apiRouter.use("/admin", adminManagementRoutes);
 apiRouter.use("/admin/uploads", adminUploadRoutes);
+apiRouter.use("/admin/game-import", adminGameImportRoutes);
 apiRouter.use("/admin/change-requests", adminChangeRequestRoutes);
 apiRouter.use("/admin/community", adminCommunityRoutes);
 apiRouter.use("/admin", adminRoutes);

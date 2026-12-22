@@ -1,10 +1,12 @@
 import { prisma } from "../../config/prisma";
 import { ApiError } from "../../utils/ApiError";
+import { ambilTeks, ambilTeksOpsional, type Bahasa } from "../../utils/lokalisasi";
 import type { ListGamesQuery } from "./games.schema";
 
 const PILIHAN_KARTU = {
   id: true,
   title: true,
+  titleEn: true,
   slug: true,
   genre: true,
   coverImageUrl: true,
@@ -27,7 +29,8 @@ export interface GameListItem {
 function susunWhere(query: ListGamesQuery) {
   return {
     status: "PUBLISHED" as const,
-    ...(query.q ? { title: { contains: query.q } } : {}),
+    // Pencarian mencakup judul Indonesia maupun Inggris.
+    ...(query.q ? { OR: [{ title: { contains: query.q } }, { titleEn: { contains: query.q } }] } : {}),
     ...(query.genre ? { genre: query.genre } : {}),
     ...(query.platform
       ? { platforms: { some: { platform: { name: query.platform } } } }
@@ -35,8 +38,11 @@ function susunWhere(query: ListGamesQuery) {
   };
 }
 
-export async function daftarGame(query: ListGamesQuery): Promise<{
-  items: GameListItem[];
+export async function daftarGame(
+  query: ListGamesQuery,
+  bahasa: Bahasa = "id",
+): Promise<{
+  items: Omit<GameListItem, "title">[];
   total: number;
   page: number;
   limit: number;
@@ -55,17 +61,27 @@ export async function daftarGame(query: ListGamesQuery): Promise<{
     }),
   ]);
 
-  return { items, total, page: query.page, limit: query.limit };
+  return {
+    items: items.map(({ titleEn, ...sisa }) => ({
+      ...sisa,
+      title: ambilTeks(sisa.title, titleEn, bahasa),
+    })),
+    total,
+    page: query.page,
+    limit: query.limit,
+  };
 }
 
-export async function detailGame(slug: string) {
+export async function detailGame(slug: string, bahasa: Bahasa = "id") {
   const game = await prisma.game.findFirst({
     where: { slug, status: "PUBLISHED" },
     select: {
       id: true,
       title: true,
+      titleEn: true,
       slug: true,
       description: true,
+      descriptionEn: true,
       genre: true,
       developer: true,
       publisher: true,
@@ -80,8 +96,10 @@ export async function detailGame(slug: string) {
         select: {
           id: true,
           title: true,
+          titleEn: true,
           slug: true,
           excerpt: true,
+          excerptEn: true,
           category: true,
           thumbnailUrl: true,
           publishedAt: true,
@@ -108,7 +126,18 @@ export async function detailGame(slug: string) {
     throw ApiError.notFound("Game tidak ditemukan.");
   }
 
-  return game;
+  return {
+    ...game,
+    title: ambilTeks(game.title, game.titleEn, bahasa),
+    description: ambilTeks(game.description, game.descriptionEn, bahasa),
+    titleEn: undefined,
+    descriptionEn: undefined,
+    articles: game.articles.map(({ titleEn, excerptEn, ...artikel }) => ({
+      ...artikel,
+      title: ambilTeks(artikel.title, titleEn, bahasa),
+      excerpt: ambilTeksOpsional(artikel.excerpt, excerptEn, bahasa),
+    })),
+  };
 }
 
 export async function filterKatalog() {

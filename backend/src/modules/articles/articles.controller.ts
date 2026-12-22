@@ -6,7 +6,7 @@ import { daftarArtikel, detailArtikel, filterArtikel } from "./articles.service"
 
 export async function getArticles(_req: Request, res: Response): Promise<void> {
   const query = res.locals.query as ListArticlesQuery;
-  const hasil = await daftarArtikel(query);
+  const hasil = await daftarArtikel(query, query.lang);
 
   sendSuccess(res, { items: hasil.items }, 200, {
     page: hasil.page,
@@ -21,8 +21,8 @@ export async function getArticleDetail(req: Request, res: Response): Promise<voi
     throw new Error("Slug artikel tidak tersedia");
   }
 
-  const query = (res.locals.query ?? {}) as { type?: ArticleType };
-  const artikel = await detailArtikel(slug, query.type);
+  const query = (res.locals.query ?? {}) as { type?: ArticleType; lang?: "id" | "en" };
+  const artikel = await detailArtikel(slug, query.type, query.lang ?? "id");
 
   sendSuccess(res, { article: artikel });
 }

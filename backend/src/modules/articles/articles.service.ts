@@ -4,18 +4,56 @@ import { ApiError } from "../../utils/ApiError";
 import type { ArticleType } from "./articles.constants";
 import { kategoriUntukTipe } from "./articles.constants";
 import type { ListArticlesQuery } from "./articles.schema";
+import { ambilTeks, type Bahasa } from "../../utils/lokalisasi";
 
 const PILIHAN_KARTU = {
   id: true,
   title: true,
+  titleEn: true,
   slug: true,
   excerpt: true,
+  excerptEn: true,
   category: true,
   thumbnailUrl: true,
   publishedAt: true,
   author: { select: { name: true, username: true } },
-  game: { select: { id: true, title: true, slug: true } },
+  game: { select: { id: true, title: true, titleEn: true, slug: true } },
 } as const;
+
+/**
+ * Memetakan baris mentah (dengan kolom `*En`) menjadi bentuk publik yang
+ * sudah disesuaikan dengan bahasa pengguna. Kolom `*En` dibuang dari hasil
+ * agar respons tetap bersih dan frontend cukup memakai satu field.
+ */
+function lokalkanArtikel<T extends Record<string, unknown>>(baris: T, bahasa: Bahasa) {
+  const { titleEn, excerptEn, contentEn, ...sisa } = baris as T & {
+    titleEn?: string | null;
+    excerptEn?: string | null;
+    contentEn?: string | null;
+    title?: string;
+    excerpt?: string | null;
+    content?: string;
+    game?: { title?: string; titleEn?: string | null; [k: string]: unknown } | null;
+  };
+
+  const game = sisa.game
+    ? (() => {
+        const { titleEn: gameTitleEn, ...gameSisa } = sisa.game as {
+          title?: string;
+          titleEn?: string | null;
+        };
+        return { ...gameSisa, title: ambilTeks(sisa.game!.title, gameTitleEn, bahasa) };
+      })()
+    : null;
+
+  return {
+    ...sisa,
+    title: ambilTeks(sisa.title, titleEn, bahasa),
+    ...(sisa.excerpt !== undefined ? { excerpt: ambilTeks(sisa.excerpt, excerptEn, bahasa) } : {}),
+    ...(sisa.content !== undefined ? { content: ambilTeks(sisa.content, contentEn, bahasa) } : {}),
+    ...(sisa.game !== undefined ? { game } : {}),
+  };
+}
 
 function syaratPublik(): Prisma.ArticleWhereInput {
   return {
@@ -24,7 +62,10 @@ function syaratPublik(): Prisma.ArticleWhereInput {
   };
 }
 
-export async function daftarArtikel(query: ListArticlesQuery): Promise<{
+export async function daftarArtikel(
+  query: ListArticlesQuery,
+  bahasa: Bahasa = "id",
+): Promise<{
   items: unknown[];
   total: number;
   page: number;
@@ -39,7 +80,8 @@ export async function daftarArtikel(query: ListArticlesQuery): Promise<{
   }
 
   if (query.q) {
-    where.title = { contains: query.q };
+    // Pencarian mencakup judul Indonesia maupun Inggris.
+    where.OR = [{ title: { contains: query.q } }, { titleEn: { contains: query.q } }];
   }
 
   const skip = (query.page - 1) * query.limit;
@@ -55,10 +97,15 @@ export async function daftarArtikel(query: ListArticlesQuery): Promise<{
     }),
   ]);
 
-  return { items, total, page: query.page, limit: query.limit };
+  return {
+    items: items.map((item) => lokalkanArtikel(item, bahasa)),
+    total,
+    page: query.page,
+    limit: query.limit,
+  };
 }
 
-export async function detailArtikel(slug: string, tipe?: ArticleType) {
+export async function detailArtikel(slug: string, tipe?: ArticleType, bahasa: Bahasa = "id") {
   const where: Prisma.ArticleWhereInput = { ...syaratPublik(), slug };
 
   if (tipe) {
@@ -70,9 +117,12 @@ export async function detailArtikel(slug: string, tipe?: ArticleType) {
     select: {
       id: true,
       title: true,
+      titleEn: true,
       slug: true,
       excerpt: true,
+      excerptEn: true,
       content: true,
+      contentEn: true,
       category: true,
       thumbnailUrl: true,
       publishedAt: true,
@@ -80,7 +130,14 @@ export async function detailArtikel(slug: string, tipe?: ArticleType) {
       updatedAt: true,
       author: { select: { name: true, username: true, avatarUrl: true } },
       game: {
-        select: { id: true, title: true, slug: true, genre: true, coverImageUrl: true },
+        select: {
+          id: true,
+          title: true,
+          titleEn: true,
+          slug: true,
+          genre: true,
+          coverImageUrl: true,
+        },
       },
     },
   });
@@ -89,7 +146,7 @@ export async function detailArtikel(slug: string, tipe?: ArticleType) {
     throw ApiError.notFound("Artikel tidak ditemukan.");
   }
 
-  return artikel;
+  return lokalkanArtikel(artikel, bahasa);
 }
 
 export async function filterArtikel() {

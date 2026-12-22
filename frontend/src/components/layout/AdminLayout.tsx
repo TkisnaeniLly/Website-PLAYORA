@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth, useLogout } from "@/hooks/useAuth";
+import { PlayoraLogo } from "@/components/brand/PlayoraLogo";
 
 const MENU = [
   { label: "Dashboard", to: "/admin", end: true, icon: "M3 11 12 3l9 8v10h-6v-6H9v6H3z" },
@@ -100,11 +101,8 @@ export function AdminLayout() {
           menuTerbuka ? "translate-x-0" : "-translate-x-full",
         ].join(" ")}
       >
-        <Link to="/admin" className="mb-7 flex items-center gap-2 px-1.5 text-lg font-extrabold text-white">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#7135f5] to-[#a56aff] text-sm font-black">
-            P
-          </span>
-          PLAYORA
+        <Link to="/admin" className="mb-7 flex items-center px-1.5" aria-label="PLAYORA - dashboard admin">
+          <PlayoraLogo className="h-8" />
         </Link>
 
         <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#6f6b9a]">

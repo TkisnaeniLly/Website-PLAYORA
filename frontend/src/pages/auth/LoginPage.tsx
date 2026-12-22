@@ -1,23 +1,44 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Field } from "@/components/ui/Field";
-import { useLogin } from "@/hooks/useAuth";
+import { PlayoraLogo } from "@/components/brand/PlayoraLogo";
+import { useAuth, useLogin } from "@/hooks/useAuth";
 import { extractApiError } from "@/lib/api";
+import { tujuanSetelahMasuk } from "@/lib/authRedirect";
+
+interface StateLogin {
+  from?: string;
+}
+
+import { useBahasa } from "@/app/bahasa";
 
 export function LoginPage() {
+  const { t } = useBahasa();
   const navigate = useNavigate();
+  const lokasi = useLocation();
+  const { data: penggunaAktif } = useAuth();
   const masuk = useLogin();
   const [email, setEmail] = useState("");
   const [sandi, setSandi] = useState("");
 
+  const dari = (lokasi.state as StateLogin | null)?.from ?? null;
   const galat = masuk.error ? extractApiError(masuk.error) : null;
+
+  // Sudah punya sesi aktif: administrator langsung ke panel admin, pengguna
+  // biasa kembali ke halaman tujuannya. Form masuk tidak perlu ditampilkan.
+  if (penggunaAktif) {
+    return <Navigate to={tujuanSetelahMasuk(penggunaAktif, dari)} replace />;
+  }
 
   function kirim(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     masuk.mutate(
       { email, password: sandi },
-      { onSuccess: () => navigate("/", { replace: true }) },
+      {
+        onSuccess: (pengguna) =>
+          navigate(tujuanSetelahMasuk(pengguna, dari), { replace: true }),
+      },
     );
   }
 
@@ -25,14 +46,9 @@ export function LoginPage() {
     <section className="playora-container flex min-h-[70vh] items-center py-10 sm:py-14">
       <div className="mx-auto w-full max-w-md">
         <div className="mb-6 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7135f5] to-[#8b4cff] text-lg font-black text-white">
-            P
-          </span>
-          <span className="pl-eyebrow mt-4">Akun PLAYORA</span>
-          <h1 className="pl-title mt-3">Masuk ke PLAYORA</h1>
-          <p className="mt-2 text-sm text-navy-400">
-            Gunakan akun yang sudah terdaftar untuk mengakses fitur personal.
-          </p>
+          <PlayoraLogo className="mx-auto h-10 sm:h-11" />
+          <h1 className="pl-title mt-4">{t("auth.masuk_judul")}</h1>
+          <p className="mt-2 text-sm text-navy-400">{t("auth.masuk_deskripsi")}</p>
         </div>
 
         <form
@@ -51,18 +67,18 @@ export function LoginPage() {
           ) : null}
 
           <Field
-            label="Email"
+            label={t("auth.email")}
             type="email"
             name="email"
             autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="nama@contoh.id"
+            placeholder={t("auth.email_placeholder")}
           />
 
           <Field
-            label="Kata sandi"
+            label={t("auth.sandi")}
             type="password"
             name="password"
             autoComplete="current-password"
@@ -70,16 +86,17 @@ export function LoginPage() {
             value={sandi}
             onChange={(e) => setSandi(e.target.value)}
             placeholder="••••••••"
+            tampilkanSandi
           />
 
           <button type="submit" disabled={masuk.isPending} className="pl-btn w-full">
-            {masuk.isPending ? "Memproses…" : "Masuk"}
+            {masuk.isPending ? t("auth.memproses") : t("auth.masuk")}
           </button>
 
           <p className="text-center text-sm text-navy-400">
-            Belum punya akun?{" "}
+            {t("auth.belum_punya")}{" "}
             <Link to="/register" className="font-semibold text-accent-pink hover:underline">
-              Daftar di sini
+              {t("auth.daftar_di_sini")}
             </Link>
           </p>
         </form>

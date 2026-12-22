@@ -19,9 +19,15 @@ const kategoriSchema = z
   .optional()
   .transform((nilai) => nilai ?? undefined);
 
+const bahasaSchema = z
+  .enum(["id", "en"])
+  .optional()
+  .transform((nilai) => nilai ?? "id");
+
 export const listArticlesQuerySchema = z
   .object({
     q: teksOpsional(150),
+    lang: bahasaSchema,
     type: tipeSchema,
     category: kategoriSchema,
     page: z.coerce.number().int().min(1).default(1),
@@ -42,6 +48,7 @@ export const listArticlesQuerySchema = z
 
 export const articleDetailQuerySchema = z.object({
   type: tipeSchema,
+  lang: bahasaSchema,
 });
 
 export type ListArticlesQuery = z.infer<typeof listArticlesQuerySchema>;

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth, useLogout } from "@/hooks/useAuth";
 import { useUnreadCount } from "@/hooks/useAccount";
+import { useBahasa } from "@/app/bahasa";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 function Ikon({ d, className }: { d: string; className?: string }) {
   return (
@@ -21,6 +23,7 @@ function Ikon({ d, className }: { d: string; className?: string }) {
 }
 
 export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
+  const { t } = useBahasa();
   const { data: pengguna } = useAuth();
   const keluar = useLogout();
   const navigate = useNavigate();
@@ -54,7 +57,7 @@ export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
         <button
           type="button"
           onClick={onBukaMenu}
-          aria-label="Buka menu"
+          aria-label={t("nav.buka_menu")}
           data-testid="tombol-menu"
           className="rounded-xl border border-line bg-surface-2 p-2 text-navy-200 lg:hidden"
         >
@@ -67,20 +70,22 @@ export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
             <input
               value={kata}
               onChange={(event) => setKata(event.target.value)}
-              placeholder="Cari game, berita, atau turnamen…"
-              aria-label="Cari game"
+              placeholder={t("header.cari_placeholder")}
+              aria-label={t("header.cari_aria")}
               data-testid="input-cari"
               className="w-full min-w-0 bg-transparent text-sm text-white outline-none placeholder:text-[#9d9abf]"
             />
             <button
               type="submit"
-              aria-label="Jalankan pencarian"
+              aria-label={t("header.jalankan_cari")}
               className="rounded-full bg-gradient-to-r from-[#7135f5] to-[#8b35f4] px-3 py-1.5 text-xs font-bold text-white"
             >
-              Cari
+              {t("header.cari")}
             </button>
           </label>
         </form>
+
+        <LanguageSwitcher />
 
         <div className="flex items-center gap-2 sm:gap-3">
 
@@ -92,13 +97,13 @@ export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
                 aria-haspopup="menu"
                 aria-expanded={menuTerbuka}
                 data-testid="tombol-profil"
-                aria-label={belumDibaca > 0 ? `Menu profil, ${belumDibaca} notifikasi belum dibaca` : "Menu profil"}
+                aria-label={belumDibaca > 0 ? t("header.menu_profil_notif", { jumlah: belumDibaca }) : t("header.menu_profil")}
                 className="relative flex items-center gap-2 rounded-full border border-[#6541c8] bg-surface-2 p-1 pr-2 sm:pr-3"
               >
                 {pengguna.avatarUrl ? (
                   <img
                     src={pengguna.avatarUrl}
-                    alt={`Avatar ${pengguna.name}`}
+                    alt={t("header.avatar", { nama: pengguna.name })}
                     className="h-8 w-8 rounded-full object-cover"
                   />
                 ) : (
@@ -123,21 +128,21 @@ export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
                     onClick={() => setMenuTerbuka(false)}
                     className="rounded-lg px-3 py-2 text-sm text-navy-200 hover:bg-[#30245e] hover:text-white"
                   >
-                    Profil & pengaturan
+                    {t("profil.pengaturan")}
                   </Link>
                   <Link
                     to="/profile/favorites"
                     onClick={() => setMenuTerbuka(false)}
                     className="rounded-lg px-3 py-2 text-sm text-navy-200 hover:bg-[#30245e] hover:text-white"
                   >
-                    Favorit saya
+                    {t("profil.favorit")}
                   </Link>
                   <Link
                     to="/profile/bookmarks"
                     onClick={() => setMenuTerbuka(false)}
                     className="rounded-lg px-3 py-2 text-sm text-navy-200 hover:bg-[#30245e] hover:text-white"
                   >
-                    Artikel tersimpan
+                    {t("profil.tersimpan")}
                   </Link>
                   <Link
                     to="/notifications"
@@ -145,7 +150,7 @@ export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
                     onClick={() => setMenuTerbuka(false)}
                     className="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-navy-200 hover:bg-[#30245e] hover:text-white"
                   >
-                    <span>Notifikasi</span>
+                    <span>{t("profil.notifikasi")}</span>
                     {belumDibaca > 0 ? (
                       <span
                         data-testid="badge-notifikasi-profil"
@@ -160,7 +165,7 @@ export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
                     onClick={() => setMenuTerbuka(false)}
                     className="rounded-lg px-3 py-2 text-sm text-navy-200 hover:bg-[#30245e] hover:text-white"
                   >
-                    Pengajuan saya
+                    {t("profil.pengajuan")}
                   </Link>
                   {pengguna.role === "ADMIN" ? (
                     <Link
@@ -169,7 +174,7 @@ export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
                       onClick={() => setMenuTerbuka(false)}
                       className="rounded-lg px-3 py-2 text-sm font-semibold text-accent-pink hover:bg-[#30245e]"
                     >
-                      Panel admin
+                      {t("profil.admin")}
                     </Link>
                   ) : null}
                   <button
@@ -182,7 +187,7 @@ export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
                     disabled={keluar.isPending}
                     className="rounded-lg px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-[#30245e] disabled:opacity-60"
                   >
-                    {keluar.isPending ? "Keluar…" : "Keluar"}
+                    {keluar.isPending ? t("profil.keluar_proses") : t("profil.keluar")}
                   </button>
                 </div>
               ) : null}
@@ -193,13 +198,13 @@ export function Header({ onBukaMenu }: { onBukaMenu: () => void }) {
                 to="/login"
                 className="hidden rounded-xl px-3 py-2 text-sm font-semibold text-navy-200 hover:text-white sm:block"
               >
-                Masuk
+                {t("header.masuk")}
               </Link>
               <Link
                 to="/register"
                 className="rounded-xl bg-gradient-to-r from-[#7135f5] to-[#8b35f4] px-4 py-2 text-sm font-bold text-white"
               >
-                Daftar
+                {t("header.daftar")}
               </Link>
             </div>
           )}

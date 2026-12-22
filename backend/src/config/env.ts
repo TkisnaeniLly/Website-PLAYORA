@@ -27,9 +27,10 @@ const envSchema = z.object({
   RATE_LIMIT_LOGIN_MAX: z.coerce.number().int().positive().default(5),
   RATE_LIMIT_LOGIN_IP_MAX: z.coerce.number().int().positive().default(30),
   RATE_LIMIT_REGISTER_MAX: z.coerce.number().int().positive().default(5),
-  CLOUDINARY_CLOUD_NAME: z.string().default(""),
-  CLOUDINARY_API_KEY: z.string().default(""),
-  CLOUDINARY_API_SECRET: z.string().default(""),
+  // Base URL publik untuk tautan gambar yang disimpan lokal (mis. https://playora.id).
+  PUBLIC_BASE_URL: z.string().default("http://localhost:5055"),
+  // API key RAWG untuk impor katalog game (opsional; impor nonaktif bila kosong).
+  RAWG_API_KEY: z.string().default(""),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -10,6 +10,7 @@ const teksOpsional = (maks: number) =>
 
 export const listGamesQuerySchema = z.object({
   q: teksOpsional(100),
+  lang: z.enum(["id", "en"]).optional().transform((nilai) => nilai ?? "id"),
   platform: teksOpsional(50),
   genre: teksOpsional(100),
   page: z.coerce.number().int().min(1).default(1),

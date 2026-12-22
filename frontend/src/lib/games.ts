@@ -28,6 +28,9 @@ export function buildGamesParams(query: GamesQuery): Record<string, string | num
     params.limit = Math.floor(query.limit);
   }
 
+  // `id` adalah bahasa bawaan server; hanya kirim bila berbeda.
+  if (query.lang && query.lang !== "id") params.lang = query.lang;
+
   return params;
 }
 
@@ -56,9 +59,10 @@ export async function getGameFilters(): Promise<GameFilters> {
   return response.data.data;
 }
 
-export async function getGameDetail(slug: string): Promise<GameDetail> {
+export async function getGameDetail(slug: string, lang?: "id" | "en"): Promise<GameDetail> {
   const response = await api.get<ApiSuccess<{ game: GameDetail }>>(
     `/games/${encodeURIComponent(slug)}`,
+    { params: lang && lang !== "id" ? { lang } : {} },
   );
   return response.data.data.game;
 }

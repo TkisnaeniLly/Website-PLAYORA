@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { corsOrigins } from "./config/env";
+import { AKAR_PENYIMPANAN } from "./utils/penyimpananGambar";
 import { apiRouter } from "./routes";
 import { csrfProtection } from "./middlewares/csrfProtection";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler";
@@ -21,6 +22,16 @@ app.use(
     origin: corsOrigins,
     credentials: true,
     methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+  }),
+);
+
+// Gambar yang diunggah admin/user disajikan langsung dari penyimpanan lokal.
+app.use(
+  "/uploads",
+  express.static(AKAR_PENYIMPANAN, {
+    maxAge: "30d",
+    index: false,
+    fallthrough: true,
   }),
 );
 

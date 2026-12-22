@@ -4,19 +4,28 @@ import { EmptyState, ErrorState } from "@/components/ui/States";
 import { useMySubmissions } from "@/hooks/useSubmissions";
 import { extractApiError } from "@/lib/api";
 import {
-  LABEL_STATUS_PENGAJUAN,
   URUTAN_STATUS_PENGAJUAN,
   WARNA_STATUS_PENGAJUAN,
   dapatDiajukanUlang,
 } from "@/lib/submissions";
 import { formatRentangTanggal } from "@/lib/tournaments";
 import type { SubmissionStatus } from "@/types/submissions";
+import { useBahasa } from "@/app/bahasa";
+import type { KunciTerjemahan } from "@/lib/i18n";
+
+const KUNCI_STATUS_PENGAJUAN: Record<SubmissionStatus, KunciTerjemahan> = {
+  PENDING: "pengajuan.status.PENDING",
+  NEEDS_REVISION: "pengajuan.status.NEEDS_REVISION",
+  APPROVED: "pengajuan.status.APPROVED",
+  REJECTED: "pengajuan.status.REJECTED",
+};
 
 function totalHalaman(total: number, limit: number): number {
   return Math.max(1, Math.ceil(total / Math.max(1, limit)));
 }
 
 export function MySubmissionsPage() {
+  const { t } = useBahasa();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const statusMentah = searchParams.get("status") ?? "";
@@ -58,25 +67,21 @@ export function MySubmissionsPage() {
     <section className="playora-container py-6 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="pl-title">
-            Pengajuan saya
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            Pantau status pengajuan turnamen Anda dan perbaiki bila diminta revisi.
-          </p>
+          <h1 className="pl-title">{t("pengajuan.judul")}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted">{t("pengajuan.deskripsi")}</p>
         </div>
 
         <Link
           to="/tournaments/submit"
           className="rounded-[var(--radius-control)] bg-[#7138F5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4B1DB8]"
         >
-          Ajukan turnamen
+          {t("pengajuan.ajukan")}
         </Link>
       </div>
 
       <div className="mt-6 max-w-xs">
         <label htmlFor="filter-status-pengajuan" className="mb-1.5 block text-sm font-medium text-navy-800">
-          Status
+          {t("pengajuan.status")}
         </label>
         <select
           id="filter-status-pengajuan"
@@ -85,10 +90,10 @@ export function MySubmissionsPage() {
           onChange={(e) => ubahStatus(e.target.value)}
           className="w-full rounded-[var(--radius-control)] border border-line bg-white px-3 py-2.5 text-sm"
         >
-          <option value="">Semua status</option>
+          <option value="">{t("pengajuan.semua_status")}</option>
           {URUTAN_STATUS_PENGAJUAN.map((nilai) => (
             <option key={nilai} value={nilai}>
-              {LABEL_STATUS_PENGAJUAN[nilai]}
+              {t(KUNCI_STATUS_PENGAJUAN[nilai])}
             </option>
           ))}
         </select>
@@ -108,8 +113,8 @@ export function MySubmissionsPage() {
           />
         ) : (daftar.data?.items.length ?? 0) === 0 ? (
           <EmptyState
-            judul="Belum ada pengajuan"
-            deskripsi="Ajukan turnamen pertama Anda untuk mulai tampil di direktori."
+            judul={t("pengajuan.kosong_judul")}
+            deskripsi={t("pengajuan.kosong_deskripsi")}
             aksi={undefined}
           />
         ) : (
@@ -125,7 +130,7 @@ export function MySubmissionsPage() {
                       data-testid="status-pengajuan"
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${WARNA_STATUS_PENGAJUAN[item.status]}`}
                     >
-                      {LABEL_STATUS_PENGAJUAN[item.status]}
+                      {t(KUNCI_STATUS_PENGAJUAN[item.status])}
                     </span>
                     <span className="text-xs text-muted">{item.game.title}</span>
                   </div>
@@ -134,18 +139,18 @@ export function MySubmissionsPage() {
 
                   <p className="mt-1 text-xs text-muted">
                     {formatRentangTanggal(item.startDate, item.endDate)}
-                    {item.teamCount ? ` · ${item.teamCount} tim` : ""}
+                    {item.teamCount ? ` · ${item.teamCount} ${t("pengajuan.tim")}` : ""}
                   </p>
 
                   {item.status === "NEEDS_REVISION" && item.adminNote ? (
                     <p className="mt-2 rounded-[var(--radius-control)] bg-warning/10 px-3 py-2 text-xs text-navy-800">
-                      Catatan admin: {item.adminNote}
+                      {t("pengajuan.catatan_admin", { catatan: item.adminNote })}
                     </p>
                   ) : null}
 
                   {dapatDiajukanUlang(item.status) ? (
                     <p className="mt-2 text-xs font-semibold text-navy-700">
-                      Perlu tindakan: buka detail untuk memperbaiki.
+                      {t("pengajuan.perlu_tindakan")}
                     </p>
                   ) : null}
                 </Link>

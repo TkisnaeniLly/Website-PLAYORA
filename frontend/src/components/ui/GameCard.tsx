@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useToggleFavorite } from "@/hooks/usePersonal";
 import { isFavorited } from "@/lib/personal";
+import { useBahasa } from "@/app/bahasa";
 import type { GameListItem } from "@/types/games";
 
 function Inisial({ judul }: { judul: string }) {
@@ -52,6 +53,7 @@ function TombolFavorit({ gameId }: { gameId: string }) {
 }
 
 export function GameCard({ game }: { game: GameListItem }) {
+  const { t } = useBahasa();
   const tahun = game.releaseDate ? new Date(game.releaseDate).getFullYear() : null;
 
   return (
@@ -64,7 +66,7 @@ export function GameCard({ game }: { game: GameListItem }) {
           {game.coverImageUrl ? (
             <img
               src={game.coverImageUrl}
-              alt={`Sampul ${game.title}`}
+              alt={game.title}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
@@ -74,7 +76,7 @@ export function GameCard({ game }: { game: GameListItem }) {
 
           {game.isPopular ? (
             <span className="absolute left-2 top-2 rounded-md bg-[#7135f5] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-              Populer
+              {t("kartu.populer")}
             </span>
           ) : null}
         </div>

@@ -27,32 +27,36 @@ export const WARNA_STATUS: Record<TournamentStatus, string> = {
   finished: "bg-navy-200 text-navy-800",
 };
 
-export function formatTanggal(nilai: string | null): string {
+export function formatTanggal(nilai: string | null, tagLocale = "id-ID"): string {
   if (!nilai) return "—";
-  return new Date(nilai).toLocaleDateString("id-ID", {
+  return new Date(nilai).toLocaleDateString(tagLocale, {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
 }
 
-export function formatRentangTanggal(mulai: string, selesai: string): string {
+export function formatRentangTanggal(
+  mulai: string,
+  selesai: string,
+  tagLocale = "id-ID",
+): string {
   const awal = new Date(mulai);
   const akhir = new Date(selesai);
 
   if (awal.toDateString() === akhir.toDateString()) {
-    return formatTanggal(mulai);
+    return formatTanggal(mulai, tagLocale);
   }
 
   const samaLokasi =
     awal.getUTCMonth() === akhir.getUTCMonth() && awal.getUTCFullYear() === akhir.getUTCFullYear();
 
   if (samaLokasi) {
-    const sisa = akhir.toLocaleDateString("id-ID", { day: "numeric", year: "numeric" });
-    return `${awal.toLocaleDateString("id-ID", { day: "numeric" })} – ${sisa}`;
+    const sisa = akhir.toLocaleDateString(tagLocale, { day: "numeric", year: "numeric" });
+    return `${awal.toLocaleDateString(tagLocale, { day: "numeric" })} – ${sisa}`;
   }
 
-  return `${formatTanggal(mulai)} – ${formatTanggal(selesai)}`;
+  return `${formatTanggal(mulai, tagLocale)} – ${formatTanggal(selesai, tagLocale)}`;
 }
 
 export function buildTournamentParams(
@@ -79,7 +83,10 @@ export function hitungTotalHalaman(total: number, limit: number): number {
 }
 
 /** Label peringkat: 1 → "Juara 1", 2 → "Peringkat 2". */
-export function labelPeringkat(position: number): string {
+export function labelPeringkat(position: number, bahasa: "id" | "en" = "id"): string {
+  if (bahasa === "en") {
+    return position === 1 ? "Champion" : `Rank ${position}`;
+  }
   return position === 1 ? "Juara 1" : `Peringkat ${position}`;
 }
 

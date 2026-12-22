@@ -116,13 +116,13 @@ model User {
   bookmarks            Bookmark[]
   notifications        Notification[]
 
-  changeRequests        TournamentChangeRequest[] @relation("ChangeRequestAuthor")
+  changeRequests         TournamentChangeRequest[] @relation("ChangeRequestAuthor")
   reviewedChangeRequests TournamentChangeRequest[] @relation("ChangeRequestReviewer")
-  communityPosts        CommunityPost[]
-  communityComments     CommunityComment[]
-  communityLikes        CommunityPostLike[]
-  discordRooms          DiscordRoom[]           @relation("DiscordRoomSubmitter")
-  reviewedDiscordRooms  DiscordRoom[]           @relation("DiscordRoomReviewer")
+  communityPosts         CommunityPost[]
+  communityComments      CommunityComment[]
+  communityLikes         CommunityPostLike[]
+  discordRooms           DiscordRoom[]             @relation("DiscordRoomSubmitter")
+  reviewedDiscordRooms   DiscordRoom[]             @relation("DiscordRoomReviewer")
 
   @@index([role])
   @@map("users")
@@ -137,6 +137,8 @@ model Game {
   title         String     @db.VarChar(200)
   slug          String     @unique @db.VarChar(220)
   description   String     @db.Text
+  titleEn       String?    @map("title_en") @db.VarChar(200)
+  descriptionEn String?    @map("description_en") @db.Text
   genre         String     @db.VarChar(100)
   developer     String?    @db.VarChar(150)
   publisher     String?    @db.VarChar(150)
@@ -147,12 +149,14 @@ model Game {
   createdAt     DateTime   @default(now()) @map("created_at")
   updatedAt     DateTime   @updatedAt @map("updated_at")
 
-  platforms   GamePlatform[]
-  articles    Article[]
-  submissions TournamentSubmission[]
-  tournaments Tournament[]
-  favoritedBy UserGame[]
+  platforms    GamePlatform[]
+  articles     Article[]
+  submissions  TournamentSubmission[]
+  tournaments  Tournament[]
+  favoritedBy  UserGame[]
   discordRooms DiscordRoom[]
+  sources      GameSource[]
+  offers       GameOffer[]
 
   @@index([title])
   @@index([genre])
@@ -201,6 +205,9 @@ model Article {
   slug         String          @unique @db.VarChar(270)
   excerpt      String?         @db.VarChar(500)
   content      String          @db.LongText
+  titleEn      String?         @map("title_en") @db.VarChar(250)
+  excerptEn    String?         @map("excerpt_en") @db.VarChar(500)
+  contentEn    String?         @map("content_en") @db.LongText
   category     ArticleCategory
   thumbnailUrl String?         @map("thumbnail_url") @db.VarChar(500)
   status       ArticleStatus   @default(DRAFT)
@@ -312,11 +319,11 @@ model Tournament {
   createdAt            DateTime  @default(now()) @map("created_at")
   updatedAt            DateTime  @updatedAt @map("updated_at")
 
-  submission TournamentSubmission? @relation(fields: [submissionId], references: [id], onDelete: SetNull)
-  game       Game                  @relation(fields: [gameId], references: [id], onDelete: Restrict)
-  manager    User?                 @relation("TournamentManager", fields: [managerId], references: [id], onDelete: SetNull)
-  publisher  User?                 @relation("TournamentPublisher", fields: [publishedBy], references: [id], onDelete: SetNull)
-  results    TournamentResult[]
+  submission     TournamentSubmission?     @relation(fields: [submissionId], references: [id], onDelete: SetNull)
+  game           Game                      @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  manager        User?                     @relation("TournamentManager", fields: [managerId], references: [id], onDelete: SetNull)
+  publisher      User?                     @relation("TournamentPublisher", fields: [publishedBy], references: [id], onDelete: SetNull)
+  results        TournamentResult[]
   changeRequests TournamentChangeRequest[]
 
   @@index([isPublished, startDate])
@@ -428,7 +435,6 @@ model Notification {
   @@map("notifications")
 }
 
-
 // ---------------------------------------------------------------------------
 // 13. tournament_change_requests � permintaan perubahan info turnamen
 //     setelah pengajuan disetujui. Wajib ditinjau admin.
@@ -485,7 +491,7 @@ model CommunityPost {
   createdAt DateTime          @default(now()) @map("created_at")
   updatedAt DateTime          @updatedAt @map("updated_at")
 
-  author   User                 @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  author   User                @relation(fields: [authorId], references: [id], onDelete: Cascade)
   comments CommunityComment[]
   likes    CommunityPostLike[]
 
@@ -555,4 +561,101 @@ model DiscordRoom {
   @@index([submittedBy])
   @@index([gameId])
   @@map("discord_rooms")
+}
+
+// ---------------------------------------------------------------------------
+// 18. game_sources - jejak asal data impor katalog (RAWG / CheapShark).
+//     Dipakai agar impor ulang tidak menggandakan game yang sama.
+// ---------------------------------------------------------------------------
+
+model GameSource {
+  id         String   @id @default(uuid()) @db.Char(36)
+  gameId     String   @map("game_id") @db.Char(36)
+  provider   String   @db.VarChar(50)
+  externalId String   @map("external_id") @db.VarChar(100)
+  rawgSlug   String?  @map("rawg_slug") @db.VarChar(220)
+  importedAt DateTime @default(now()) @map("imported_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, externalId])
+  @@index([gameId])
+  @@map("game_sources")
+}
+
+// ---------------------------------------------------------------------------
+// 19. stores - daftar toko digital (Steam, GOG, Epic, ...) dari CheapShark.
+// ---------------------------------------------------------------------------
+
+model Store {
+  id         String   @id @default(uuid()) @db.Char(36)
+  externalId String   @unique @map("external_id") @db.VarChar(20)
+  name       String   @db.VarChar(100)
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  offers GameOffer[]
+
+  @@index([name])
+  @@map("stores")
+}
+
+// ---------------------------------------------------------------------------
+// 20. game_offers - harga & promo terkini per game per toko (CheapShark).
+//     Satu baris per pasangan game+toko; diperbarui saat impor berikutnya.
+// ---------------------------------------------------------------------------
+
+model GameOffer {
+  id             String    @id @default(uuid()) @db.Char(36)
+  gameId         String    @map("game_id") @db.Char(36)
+  storeId        String    @map("store_id") @db.Char(36)
+  dealId         String    @unique @map("deal_id") @db.VarChar(120)
+  price          Decimal   @db.Decimal(10, 2)
+  normalPrice    Decimal   @map("normal_price") @db.Decimal(10, 2)
+  savingsPercent Int       @default(0) @map("savings_percent")
+  isOnSale       Boolean   @default(false) @map("is_on_sale")
+  currency       String    @default("USD") @db.Char(3)
+  dealUrl        String?   @map("deal_url") @db.VarChar(500)
+  lastChangedAt  DateTime? @map("last_changed_at")
+  fetchedAt      DateTime  @default(now()) @map("fetched_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  game  Game  @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, storeId])
+  @@index([storeId])
+  @@index([isOnSale, savingsPercent])
+  @@index([fetchedAt])
+  @@map("game_offers")
+}
+
+// ---------------------------------------------------------------------------
+// 21. game_import_runs - catatan setiap eksekusi impor (audit & idempoten).
+// ---------------------------------------------------------------------------
+
+enum ImportStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+model GameImportRun {
+  id             String       @id @default(uuid()) @db.Char(36)
+  provider       String       @db.VarChar(50)
+  status         ImportStatus @default(RUNNING)
+  itemsRequested Int          @default(0) @map("items_requested")
+  itemsCreated   Int          @default(0) @map("items_created")
+  itemsUpdated   Int          @default(0) @map("items_updated")
+  itemsSkipped   Int          @default(0) @map("items_skipped")
+  itemsFailed    Int          @default(0) @map("items_failed")
+  errorMessage   String?      @map("error_message") @db.Text
+  startedAt      DateTime     @default(now()) @map("started_at")
+  finishedAt     DateTime?    @map("finished_at")
+
+  @@index([provider, startedAt])
+  @@map("game_import_runs")
 }

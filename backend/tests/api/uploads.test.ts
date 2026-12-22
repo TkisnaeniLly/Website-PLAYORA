@@ -28,7 +28,7 @@ afterAll(async () => {
 const DATA_URL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
-describe("Unggah gambar (Cloudinary)", () => {
+describe("Unggah gambar (penyimpanan lokal)", () => {
   it("menolak tamu tanpa sesi", async () => {
     const res = await klien().post("/api/v1/me/uploads/avatar").send({ dataUrl: DATA_URL });
     expect([401, 403]).toContain(res.status);
@@ -102,7 +102,8 @@ describe("Unggah gambar (Cloudinary)", () => {
     const status = await admin.get("/api/v1/me/uploads/status");
     if (status.body.data.aktif === true) {
       expect([200, 201]).toContain(res.status);
-      expect(res.body.data.url).toMatch(/^https:\/\//);
+      // Penyimpanan lokal: URL mengarah ke berkas statis pada /uploads/.
+      expect(res.body.data.url).toMatch(/^https?:\/\/.+\/uploads\/playora\/cover\/.+\.(png|jpg|webp|gif)$/);
     } else {
       expect(res.status).toBe(400);
     }

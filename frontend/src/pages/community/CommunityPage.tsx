@@ -14,11 +14,20 @@ import { extractApiError } from "@/lib/api";
 import {
   BATAS_KOMUNITAS,
   DAFTAR_KATEGORI_KOMUNITAS,
-  LABEL_KATEGORI_KOMUNITAS,
   WARNA_KATEGORI_KOMUNITAS,
   inisial,
   waktuRelatif,
 } from "@/lib/community";
+import { useBahasa } from "@/app/bahasa";
+import type { KunciTerjemahan } from "@/lib/i18n";
+
+const KUNCI_KATEGORI_KOMUNITAS: Record<CommunityCategory, KunciTerjemahan> = {
+  DISKUSI: "komunitas.kategori.DISKUSI",
+  TIPS: "komunitas.kategori.TIPS",
+  TURNAMEN: "komunitas.kategori.TURNAMEN",
+  REKOMENDASI: "komunitas.kategori.REKOMENDASI",
+  EVENT: "komunitas.kategori.EVENT",
+};
 import type { CommunityCategory, CommunityPostItem } from "@/types/community";
 
 function Avatar({ post }: { post: CommunityPostItem }) {
@@ -36,6 +45,7 @@ function Avatar({ post }: { post: CommunityPostItem }) {
 }
 
 function KartuPost({ post }: { post: CommunityPostItem }) {
+  const { t, locale } = useBahasa();
   const suka = useToggleCommunityLike();
   const { data: pengguna } = useAuth();
 
@@ -49,13 +59,13 @@ function KartuPost({ post }: { post: CommunityPostItem }) {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-white">{post.author.name}</p>
           <p className="text-[11px] text-navy-400">
-            @{post.author.username} · {waktuRelatif(post.createdAt)}
+            @{post.author.username} · {waktuRelatif(post.createdAt, new Date(), locale)}
           </p>
         </div>
         <span
           className={`ml-auto rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${WARNA_KATEGORI_KOMUNITAS[post.category]}`}
         >
-          {LABEL_KATEGORI_KOMUNITAS[post.category]}
+          {t(KUNCI_KATEGORI_KOMUNITAS[post.category])}
         </span>
       </div>
 
@@ -86,7 +96,7 @@ function KartuPost({ post }: { post: CommunityPostItem }) {
             post.likedByMe ? "text-accent-pink" : "text-navy-400 hover:text-white",
             !pengguna ? "cursor-not-allowed opacity-70" : "",
           ].join(" ")}
-          title={pengguna ? "Suka postingan" : "Masuk untuk menyukai"}
+          title={pengguna ? t("komunitas.suka") : t("komunitas.masuk_untuk_suka")}
         >
           {post.likedByMe ? "♥" : "♡"} {post.likeCount}
         </button>
@@ -99,7 +109,7 @@ function KartuPost({ post }: { post: CommunityPostItem }) {
         </Link>
 
         <Link to={`/community/${post.id}`} className="pl-link ml-auto">
-          Buka diskusi →
+          {t("komunitas.buka")}
         </Link>
       </div>
     </article>
@@ -107,6 +117,7 @@ function KartuPost({ post }: { post: CommunityPostItem }) {
 }
 
 export function CommunityPage() {
+  const { t } = useBahasa();
   const { data: pengguna } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -175,15 +186,13 @@ export function CommunityPage() {
     <section className="playora-container py-6 sm:py-8" data-testid="halaman-komunitas">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <span className="pl-eyebrow">Komunitas</span>
-          <h1 className="pl-title mt-3">Ruang diskusi gamer</h1>
-          <p className="mt-2 max-w-2xl text-sm text-navy-400">
-            Bagikan tips, bahas turnamen, dan temukan teman bermain sesama gamer PLAYORA.
-          </p>
+          <span className="pl-eyebrow">{t("komunitas.eyebrow")}</span>
+          <h1 className="pl-title mt-3">{t("komunitas.judul")}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-navy-400">{t("komunitas.deskripsi")}</p>
         </div>
 
         <p className="text-sm text-navy-400" data-testid="jumlah-post">
-          {daftar.data ? `${daftar.data.total} diskusi` : "Memuat…"}
+          {daftar.data ? t("komunitas.jumlah", { jumlah: daftar.data.total }) : t("umum.muat")}
         </p>
       </header>
 
@@ -199,15 +208,15 @@ export function CommunityPage() {
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#262246] text-xs font-bold text-white">
               {inisial(pengguna.name)}
             </span>
-            <p className="text-sm font-semibold text-white">Tulis postingan baru</p>
+            <p className="text-sm font-semibold text-white">{t("komunitas.tulis_judul")}</p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
             <input
               value={judul}
               onChange={(e) => setJudul(e.target.value)}
-              placeholder="Judul diskusi…"
-              aria-label="Judul postingan"
+              placeholder={t("komunitas.placeholder_judul")}
+              aria-label={t("komunitas.aria_judul")}
               required
               minLength={5}
               maxLength={200}
@@ -216,12 +225,12 @@ export function CommunityPage() {
             <select
               value={kategoriBaru}
               onChange={(e) => setKategoriBaru(e.target.value as CommunityCategory)}
-              aria-label="Kategori postingan"
+              aria-label={t("komunitas.aria_kategori")}
               className="pl-input"
             >
               {DAFTAR_KATEGORI_KOMUNITAS.map((nilai) => (
                 <option key={nilai} value={nilai}>
-                  {LABEL_KATEGORI_KOMUNITAS[nilai]}
+                  {t(KUNCI_KATEGORI_KOMUNITAS[nilai])}
                 </option>
               ))}
             </select>
@@ -230,8 +239,8 @@ export function CommunityPage() {
           <textarea
             value={isi}
             onChange={(e) => setIsi(e.target.value)}
-            placeholder="Apa yang ingin kamu bahas?"
-            aria-label="Isi postingan"
+            placeholder={t("komunitas.placeholder_isi")}
+            aria-label={t("komunitas.aria_isi")}
             required
             minLength={10}
             maxLength={5000}
@@ -242,8 +251,8 @@ export function CommunityPage() {
           <input
             value={gambar}
             onChange={(e) => setGambar(e.target.value)}
-            placeholder="URL gambar (opsional)"
-            aria-label="URL gambar"
+            placeholder={t("komunitas.placeholder_gambar")}
+            aria-label={t("komunitas.aria_gambar")}
             className="pl-input"
           />
 
@@ -255,23 +264,21 @@ export function CommunityPage() {
           ) : null}
 
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[11px] text-navy-400">Minimal judul 5 karakter dan isi 10 karakter.</p>
+            <p className="text-[11px] text-navy-400">{t("komunitas.bantuan")}</p>
             <button type="submit" disabled={buat.isPending} className="pl-btn">
-              {buat.isPending ? "Mengirim…" : "Kirim postingan"}
+              {buat.isPending ? t("komunitas.mengirim") : t("komunitas.kirim")}
             </button>
           </div>
         </form>
       ) : (
         <div className="mt-5 rounded-[var(--radius-card)] border border-line bg-[#111528] px-4 py-5 text-center">
-          <p className="text-sm text-navy-300">
-            Masuk untuk ikut berdiskusi, menyukai, dan berkomentar.
-          </p>
+          <p className="text-sm text-navy-300">{t("komunitas.masuk_pesan")}</p>
           <div className="mt-3 flex justify-center gap-2">
             <Link to="/login" className="pl-btn">
-              Masuk
+              {t("umum.masuk")}
             </Link>
             <Link to="/register" className="pl-btn-outline">
-              Daftar
+              {t("umum.daftar_akun")}
             </Link>
           </div>
         </div>
@@ -286,7 +293,7 @@ export function CommunityPage() {
             !kategori ? "bg-gradient-to-r from-[#7135f5] to-[#8b35f4] text-white" : "border border-line bg-[#1d1b36] text-navy-300",
           ].join(" ")}
         >
-          Semua
+          {t("komunitas.semua")}
         </button>
         {DAFTAR_KATEGORI_KOMUNITAS.map((nilai) => (
           <button
@@ -300,7 +307,7 @@ export function CommunityPage() {
                 : "border border-line bg-[#1d1b36] text-navy-300 hover:text-white",
             ].join(" ")}
           >
-            {LABEL_KATEGORI_KOMUNITAS[nilai]}
+            {t(KUNCI_KATEGORI_KOMUNITAS[nilai])}
           </button>
         ))}
       </div>
@@ -316,24 +323,24 @@ export function CommunityPage() {
           <input
             value={kataKunci}
             onChange={(e) => setKataKunci(e.target.value)}
-            placeholder="Cari diskusi…"
-            aria-label="Cari diskusi"
+            placeholder={t("komunitas.cari_placeholder")}
+            aria-label={t("komunitas.aria_cari")}
             data-testid="cari-post"
             className="pl-input max-w-sm"
           />
           <button type="submit" className="pl-btn-ghost">
-            Cari
+            {t("komunitas.cari")}
           </button>
         </form>
 
         <select
           value={urut}
           onChange={(e) => ubahParam({ urut: e.target.value })}
-          aria-label="Urutkan postingan"
+          aria-label={t("komunitas.aria_urut")}
           className="pl-input max-w-[160px]"
         >
-          <option value="terbaru">Terbaru</option>
-          <option value="populer">Paling disukai</option>
+          <option value="terbaru">{t("komunitas.urut_terbaru")}</option>
+          <option value="populer">{t("komunitas.urut_populer")}</option>
         </select>
       </div>
 
@@ -346,13 +353,13 @@ export function CommunityPage() {
           </div>
         ) : daftar.isError ? (
           <ErrorState
-            pesan={daftar.error ? extractApiError(daftar.error).message : "Terjadi kesalahan."}
+            pesan={daftar.error ? extractApiError(daftar.error).message : t("umum.gagal")}
             onRetry={() => void daftar.refetch()}
           />
         ) : items.length === 0 ? (
           <EmptyState
-            judul="Belum ada diskusi"
-            deskripsi="Jadilah yang pertama membuka topik di komunitas PLAYORA."
+            judul={t("komunitas.kosong_judul")}
+            deskripsi={t("komunitas.kosong_deskripsi")}
           />
         ) : (
           items.map((post) => <KartuPost key={post.id} post={post} />)

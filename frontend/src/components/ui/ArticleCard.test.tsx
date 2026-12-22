@@ -69,7 +69,7 @@ describe("ArticleCard", () => {
 
     const gambar = screen.getByRole("img");
     expect(gambar).toHaveAttribute("src", "https://contoh.id/gambar.jpg");
-    expect(gambar).toHaveAttribute("alt", "Ilustrasi Lima Tips Meningkatkan Akurasi Aim");
+    expect(gambar).toHaveAttribute("alt", "Lima Tips Meningkatkan Akurasi Aim");
   });
 
   it("menampilkan label kategori sebagai pengganti saat tanpa thumbnail", () => {
@@ -87,3 +87,71 @@ describe("ArticleCard", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("ArticleCard - varian kompak", () => {
+  function renderKompak(article: ArticleListItem) {
+    return render(
+      <MemoryRouter>
+        <ArticleCard article={article} variant="kompak" />
+      </MemoryRouter>,
+    );
+  }
+
+  it("menandai kartu sebagai varian kompak", () => {
+    renderKompak(artikelContoh());
+
+    expect(screen.getByTestId("kartu-artikel")).toHaveAttribute(
+      "data-variant",
+      "kompak",
+    );
+  });
+
+  it("memakai varian standar bila tidak ditentukan", () => {
+    renderKartu(artikelContoh());
+
+    expect(screen.getByTestId("kartu-artikel")).toHaveAttribute(
+      "data-variant",
+      "standar",
+    );
+  });
+
+  it("menyembunyikan ringkasan agar kartu lebih ringkas", () => {
+    renderKompak(artikelContoh());
+
+    expect(
+      screen.queryByText("Latihan rutin memberi dampak paling besar."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("tetap menampilkan judul, kategori, dan tautan artikel", () => {
+    renderKompak(
+      artikelContoh({ category: "TUTORIAL", slug: "panduan-memulai" }),
+    );
+
+    expect(
+      screen.getByText("Lima Tips Meningkatkan Akurasi Aim"),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Tutorial").length).toBeGreaterThan(0);
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      "/guides/panduan-memulai",
+    );
+  });
+
+  it("mempertahankan tanggal dan penulis pada kartu kompak", () => {
+    renderKompak(artikelContoh());
+
+    expect(screen.getByText(/Redaksi PLAYORA/)).toBeInTheDocument();
+    expect(screen.getByText(/2026/)).toBeInTheDocument();
+  });
+
+  it("memakai gambar saat thumbnail tersedia pada kartu kompak", () => {
+    renderKompak(artikelContoh({ thumbnailUrl: "https://contoh.id/gambar.jpg" }));
+
+    expect(screen.getByRole("img")).toHaveAttribute(
+      "alt",
+      "Lima Tips Meningkatkan Akurasi Aim",
+    );
+  });
+});
+

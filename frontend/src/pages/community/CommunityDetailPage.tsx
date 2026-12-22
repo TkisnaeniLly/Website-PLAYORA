@@ -9,14 +9,21 @@ import {
   useToggleCommunityLike,
 } from "@/hooks/useCommunity";
 import { extractApiError } from "@/lib/api";
-import {
-  LABEL_KATEGORI_KOMUNITAS,
-  WARNA_KATEGORI_KOMUNITAS,
-  inisial,
-  waktuRelatif,
-} from "@/lib/community";
+import { WARNA_KATEGORI_KOMUNITAS, inisial, waktuRelatif } from "@/lib/community";
+import { useBahasa } from "@/app/bahasa";
+import type { KunciTerjemahan } from "@/lib/i18n";
+import type { CommunityCategory } from "@/types/community";
+
+const KUNCI_KATEGORI_KOMUNITAS: Record<CommunityCategory, KunciTerjemahan> = {
+  DISKUSI: "komunitas.kategori.DISKUSI",
+  TIPS: "komunitas.kategori.TIPS",
+  TURNAMEN: "komunitas.kategori.TURNAMEN",
+  REKOMENDASI: "komunitas.kategori.REKOMENDASI",
+  EVENT: "komunitas.kategori.EVENT",
+};
 
 export function CommunityDetailPage() {
+  const { t, locale } = useBahasa();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: pengguna } = useAuth();
@@ -39,12 +46,12 @@ export function CommunityDetailPage() {
   if (detail.isError || !detail.data) {
     return (
       <section className="playora-container py-16 text-center">
-        <h1 className="text-xl font-bold text-danger">Postingan tidak ditemukan</h1>
+        <h1 className="text-xl font-bold text-danger">{t("komunitas.detail.tidak_ada")}</h1>
         <p className="mt-2 text-sm text-navy-400">
-          {detail.error ? extractApiError(detail.error).message : "Terjadi kesalahan."}
+          {detail.error ? extractApiError(detail.error).message : t("umum.gagal")}
         </p>
         <Link to="/community" className="pl-btn mt-5 inline-flex">
-          Kembali ke komunitas
+          {t("komunitas.detail.kembali_komunitas")}
         </Link>
       </section>
     );
@@ -61,7 +68,7 @@ export function CommunityDetailPage() {
   }
 
   function hapusPost() {
-    if (!window.confirm("Hapus postingan ini? Tindakan tidak dapat dibatalkan.")) return;
+    if (!window.confirm(t("komunitas.detail.konfirmasi_hapus"))) return;
     hapus.mutate(post.id, { onSuccess: () => navigate("/community", { replace: true }) });
   }
 
@@ -70,7 +77,7 @@ export function CommunityDetailPage() {
   return (
     <section className="playora-container py-6 sm:py-8" data-testid="detail-post">
       <Link to="/community" className="pl-link">
-        ← Komunitas
+        {t("komunitas.detail.kembali")}
       </Link>
 
       <article className="mt-4 rounded-[var(--radius-card)] border border-line bg-gradient-to-br from-[#171a34] to-[#111528] p-5 sm:p-6">
@@ -90,19 +97,19 @@ export function CommunityDetailPage() {
           <div className="min-w-0">
             <p className="text-sm font-semibold text-white">{post.author.name}</p>
             <p className="text-[11px] text-navy-400">
-              @{post.author.username} · {waktuRelatif(post.createdAt)}
+              @{post.author.username} · {waktuRelatif(post.createdAt, new Date(), locale)}
             </p>
           </div>
 
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${WARNA_KATEGORI_KOMUNITAS[post.category]}`}
           >
-            {LABEL_KATEGORI_KOMUNITAS[post.category]}
+            {t(KUNCI_KATEGORI_KOMUNITAS[post.category])}
           </span>
 
           {pemilik ? (
             <button type="button" onClick={hapusPost} className="ml-auto text-xs font-semibold text-danger hover:underline">
-              Hapus postingan
+              {t("komunitas.detail.hapus")}
             </button>
           ) : null}
         </div>
@@ -133,35 +140,37 @@ export function CommunityDetailPage() {
               !pengguna ? "cursor-not-allowed opacity-70" : "",
             ].join(" ")}
           >
-            {post.likedByMe ? "♥" : "♡"} {post.likeCount} suka
+            {post.likedByMe ? "♥" : "♡"} {t("komunitas.detail.suka", { jumlah: post.likeCount })}
           </button>
-          <span className="text-navy-400">💬 {post.commentCount} komentar</span>
+          <span className="text-navy-400">
+            💬 {t("komunitas.detail.komentar", { jumlah: post.commentCount })}
+          </span>
         </div>
       </article>
 
-      <section className="mt-6" aria-label="Komentar">
-        <h2 className="pl-section-title">Komentar</h2>
+      <section className="mt-6" aria-label={t("komunitas.detail.aria_komentar")}>
+        <h2 className="pl-section-title">{t("komunitas.detail.komentar_judul")}</h2>
 
         {pengguna ? (
           <form onSubmit={kirimKomentar} className="mt-3 flex flex-col gap-2 sm:flex-row" data-testid="form-komentar">
             <input
               value={isi}
               onChange={(e) => setIsi(e.target.value)}
-              placeholder="Tulis komentar…"
-              aria-label="Tulis komentar"
+              placeholder={t("komunitas.detail.placeholder_komentar")}
+              aria-label={t("komunitas.detail.aria_tulis_komentar")}
               maxLength={1000}
               className="pl-input flex-1"
             />
             <button type="submit" disabled={komentar.isPending} className="pl-btn">
-              {komentar.isPending ? "Mengirim…" : "Kirim"}
+              {komentar.isPending ? t("komunitas.mengirim") : t("komunitas.detail.kirim")}
             </button>
           </form>
         ) : (
           <p className="mt-2 text-sm text-navy-400">
             <Link to="/login" className="pl-link">
-              Masuk
+              {t("umum.masuk")}
             </Link>{" "}
-            untuk ikut berkomentar.
+            {t("komunitas.detail.masuk_komentar")}
           </p>
         )}
 
@@ -174,7 +183,7 @@ export function CommunityDetailPage() {
         <ul className="mt-4 space-y-2" data-testid="daftar-komentar">
           {post.comments.length === 0 ? (
             <li className="rounded-[var(--radius-card)] border border-dashed border-line px-4 py-6 text-center text-sm text-navy-400">
-              Belum ada komentar. Mulai diskusinya!
+              {t("komunitas.detail.komentar_kosong")}
             </li>
           ) : (
             post.comments.map((item) => (
@@ -195,7 +204,9 @@ export function CommunityDetailPage() {
                     </span>
                   )}
                   <p className="text-xs font-semibold text-white">{item.author.name}</p>
-                  <p className="text-[11px] text-navy-400">{waktuRelatif(item.createdAt)}</p>
+                  <p className="text-[11px] text-navy-400">
+                    {waktuRelatif(item.createdAt, new Date(), locale)}
+                  </p>
                 </div>
                 <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-navy-200">
                   {item.body}

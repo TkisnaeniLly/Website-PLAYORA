@@ -28,6 +28,9 @@ const KOSONG = {
   slug: "",
   excerpt: "",
   content: "",
+  titleEn: "",
+  excerptEn: "",
+  contentEn: "",
   category: "NEWS" as ArticleCategory,
   thumbnailUrl: "",
   status: "DRAFT" as "DRAFT" | "PUBLISHED",
@@ -66,6 +69,9 @@ export function AdminArticlesPage() {
       slug: item.slug,
       excerpt: item.excerpt ?? "",
       content: item.content,
+      titleEn: item.titleEn ?? "",
+      excerptEn: item.excerptEn ?? "",
+      contentEn: item.contentEn ?? "",
       category: item.category,
       thumbnailUrl: item.thumbnailUrl ?? "",
       status: item.status,
@@ -79,7 +85,16 @@ export function AdminArticlesPage() {
   }
 
   function ubahField(
-    nama: "title" | "slug" | "excerpt" | "content" | "thumbnailUrl" | "publishedAt",
+    nama:
+      | "title"
+      | "slug"
+      | "excerpt"
+      | "content"
+      | "titleEn"
+      | "excerptEn"
+      | "contentEn"
+      | "thumbnailUrl"
+      | "publishedAt",
     nilai: string,
   ) {
     setForm((sebelumnya) => ({
@@ -98,6 +113,9 @@ export function AdminArticlesPage() {
       slug: form.slug || keSlug(form.title),
       excerpt: form.excerpt,
       content: form.content,
+      titleEn: form.titleEn || undefined,
+      excerptEn: form.excerptEn || undefined,
+      contentEn: form.contentEn || undefined,
       category: form.category,
       thumbnailUrl: form.thumbnailUrl,
       status: form.status,
@@ -233,6 +251,36 @@ export function AdminArticlesPage() {
           value={form.content}
           onChange={(e) => ubahField("content", e.target.value)}
         />
+
+        <fieldset className="space-y-4 rounded-[var(--radius-control)] border border-dashed border-[#3a3a6a] p-4">
+          <legend className="px-2 text-sm font-semibold text-[#c9b8ff]">
+            Terjemahan bahasa Inggris
+          </legend>
+          <p className="text-xs text-navy-400">
+            Kosongkan agar diterjemahkan otomatis saat disimpan. Isi manual bila ingin hasil
+            lebih presisi.
+          </p>
+
+          <Field
+            label="Judul (EN)"
+            name="titleEn"
+            value={form.titleEn}
+            onChange={(e) => ubahField("titleEn", e.target.value)}
+          />
+          <Field
+            label="Ringkasan (EN)"
+            name="excerptEn"
+            value={form.excerptEn}
+            onChange={(e) => ubahField("excerptEn", e.target.value)}
+          />
+          <TextArea
+            label="Isi artikel (EN)"
+            name="contentEn"
+            rows={6}
+            value={form.contentEn}
+            onChange={(e) => ubahField("contentEn", e.target.value)}
+          />
+        </fieldset>
 
         <Field
           label="URL ilustrasi"

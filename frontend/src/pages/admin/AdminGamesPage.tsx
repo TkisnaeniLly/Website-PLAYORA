@@ -26,6 +26,8 @@ const KOSONG = {
   title: "",
   slug: "",
   description: "",
+  titleEn: "",
+  descriptionEn: "",
   genre: "",
   developer: "",
   publisher: "",
@@ -67,6 +69,8 @@ export function AdminGamesPage() {
       title: item.title,
       slug: item.slug,
       description: item.description,
+      titleEn: item.titleEn ?? "",
+      descriptionEn: item.descriptionEn ?? "",
       genre: item.genre,
       developer: item.developer ?? "",
       publisher: item.publisher ?? "",
@@ -83,7 +87,20 @@ export function AdminGamesPage() {
     setForm(KOSONG);
   }
 
-  function ubahField(nama: "title" | "slug" | "description" | "genre" | "developer" | "publisher" | "releaseDate" | "coverImageUrl", nilai: string) {
+  function ubahField(
+    nama:
+      | "title"
+      | "slug"
+      | "description"
+      | "titleEn"
+      | "descriptionEn"
+      | "genre"
+      | "developer"
+      | "publisher"
+      | "releaseDate"
+      | "coverImageUrl",
+    nilai: string,
+  ) {
     setForm((sebelumnya) => ({
       ...sebelumnya,
       [nama]: nilai,
@@ -98,6 +115,8 @@ export function AdminGamesPage() {
       title: form.title,
       slug: form.slug || keSlug(form.title),
       description: form.description,
+      titleEn: form.titleEn || undefined,
+      descriptionEn: form.descriptionEn || undefined,
       genre: form.genre,
       developer: form.developer,
       publisher: form.publisher,
@@ -229,6 +248,30 @@ export function AdminGamesPage() {
           value={form.description}
           onChange={(e) => ubahField("description", e.target.value)}
         />
+
+        <fieldset className="space-y-4 rounded-[var(--radius-control)] border border-dashed border-[#3a3a6a] p-4">
+          <legend className="px-2 text-sm font-semibold text-[#c9b8ff]">
+            Terjemahan bahasa Inggris
+          </legend>
+          <p className="text-xs text-navy-400">
+            Kosongkan agar diterjemahkan otomatis saat disimpan. Isi manual bila ingin hasil
+            lebih presisi.
+          </p>
+
+          <Field
+            label="Judul (EN)"
+            name="titleEn"
+            value={form.titleEn}
+            onChange={(e) => ubahField("titleEn", e.target.value)}
+          />
+          <TextArea
+            label="Deskripsi (EN)"
+            name="descriptionEn"
+            rows={4}
+            value={form.descriptionEn}
+            onChange={(e) => ubahField("descriptionEn", e.target.value)}
+          />
+        </fieldset>
 
         <Field
           label="URL sampul"

@@ -12,7 +12,10 @@ import { useUploadAvatar, useUploadStatus } from "@/hooks/useUploads";
 import { extractApiError } from "@/lib/api";
 import { bacaSebagaiDataUrl } from "@/lib/uploads";
 
+import { useBahasa } from "@/app/bahasa";
+
 export function AccountSettingsPage() {
+  const { t } = useBahasa();
   const profil = useProfile();
   const simpanProfil = useUpdateProfile();
   const gantiSandi = useChangePassword();
@@ -100,9 +103,9 @@ export function AccountSettingsPage() {
   if (profil.isError || !profil.data) {
     return (
       <section className="playora-container py-20 text-center">
-        <h1 className="text-xl font-bold text-danger">Gagal memuat profil</h1>
+        <h1 className="text-xl font-bold text-danger">{t("akun.gagal_profil")}</h1>
         <p className="mt-2 text-sm text-muted">
-          {profil.error ? extractApiError(profil.error).message : "Terjadi kesalahan."}
+          {profil.error ? extractApiError(profil.error).message : t("umum.gagal")}
         </p>
       </section>
     );
@@ -115,26 +118,22 @@ export function AccountSettingsPage() {
           to="/notifications"
           className="text-xs font-semibold uppercase tracking-widest text-navy-600"
         >
-          ← Notifikasi
+          {t("akun.kembali_notif")}
         </Link>
 
-        <h1 className="mt-3 pl-title">
-          Pengaturan akun
-        </h1>
-        <p className="mt-2 text-sm text-muted">
-          Kelola informasi profil dan kata sandi akun Anda.
-        </p>
+        <h1 className="mt-3 pl-title">{t("akun.judul")}</h1>
+        <p className="mt-2 text-sm text-muted">{t("akun.deskripsi")}</p>
 
         <p
           data-testid="info-email"
           className="mt-4 rounded-[var(--radius-control)] bg-navy-50 px-3 py-2 text-xs text-navy-700"
         >
-          Email <span className="font-semibold">{profil.data.email}</span> tidak dapat diubah
-          pada tahap ini karena memerlukan verifikasi email.
+          {t("akun.email_info_1")} <span className="font-semibold">{profil.data.email}</span>{" "}
+          {t("akun.email_info_2")}
         </p>
 
         <nav
-          aria-label="Menu akun"
+          aria-label={t("akun.aria_menu")}
           data-testid="menu-akun"
           className="mt-4 grid gap-2 sm:grid-cols-3"
         >
@@ -142,19 +141,19 @@ export function AccountSettingsPage() {
             to="/profile/favorites"
             className="rounded-[var(--radius-control)] border border-line bg-white px-3 py-2.5 text-sm font-semibold text-navy-800 hover:bg-navy-50"
           >
-            Favorit saya
+            {t("akun.menu_favorit")}
           </Link>
           <Link
             to="/profile/bookmarks"
             className="rounded-[var(--radius-control)] border border-line bg-white px-3 py-2.5 text-sm font-semibold text-navy-800 hover:bg-navy-50"
           >
-            Artikel tersimpan
+            {t("akun.menu_simpanan")}
           </Link>
           <Link
             to="/notifications"
             className="rounded-[var(--radius-control)] border border-line bg-white px-3 py-2.5 text-sm font-semibold text-navy-800 hover:bg-navy-50"
           >
-            Notifikasi
+            {t("akun.menu_notif")}
           </Link>
         </nav>
 
@@ -164,7 +163,7 @@ export function AccountSettingsPage() {
           data-testid="form-profil"
           className="mt-6 space-y-5 rounded-[var(--radius-card)] border border-line bg-white p-6"
         >
-          <h2 className="text-lg font-bold text-navy-800">Informasi profil</h2>
+          <h2 className="text-lg font-bold text-navy-800">{t("akun.profil_judul")}</h2>
 
           {galatProfil && galatProfil.details.length === 0 ? (
             <div
@@ -186,7 +185,7 @@ export function AccountSettingsPage() {
           ) : null}
 
           <Field
-            label="Nama"
+            label={t("akun.nama")}
             name="name"
             required
             value={nama}
@@ -195,13 +194,13 @@ export function AccountSettingsPage() {
           />
 
           <Field
-            label="Username"
+            label={t("akun.username")}
             name="username"
             required
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             galat={pesanField("username")}
-            petunjuk="Huruf kecil, angka, dan garis bawah."
+            petunjuk={t("akun.username_petunjuk")}
           />
 
           <Field
@@ -211,7 +210,7 @@ export function AccountSettingsPage() {
             onChange={(e) => setAvatarUrl(e.target.value)}
             galat={pesanField("avatarUrl")}
             placeholder="https://..."
-            petunjuk="Opsional. Harus diawali http:// atau https://."
+            petunjuk={t("akun.avatar_petunjuk")}
           />
 
           {statusUnggah.data?.aktif ? (
@@ -225,7 +224,7 @@ export function AccountSettingsPage() {
                 onChange={(e) => void pilihBerkas(e)}
                 className="mt-2 block w-full text-xs text-navy-800 file:mr-3 file:rounded-[var(--radius-control)] file:border-0 file:bg-[#7138F5] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
               />
-              <p className="mt-1 text-[11px] text-muted">Maksimal 2 MB. Unggahan menyimpan tautan ke kolom URL avatar.</p>
+              <p className="mt-1 text-[11px] text-muted">{t("akun.avatar_info")}</p>
 
               {galatUnggah ? (
                 <p role="alert" className="mt-2 text-xs font-medium text-danger">
@@ -242,13 +241,13 @@ export function AccountSettingsPage() {
           ) : null}
 
           <TextArea
-            label="Bio"
+            label={t("akun.bio")}
             name="bio"
             rows={3}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             galat={pesanField("bio")}
-            petunjuk="Maksimal 500 karakter."
+            petunjuk={t("akun.bio_petunjuk")}
           />
 
           <button
@@ -257,7 +256,7 @@ export function AccountSettingsPage() {
             data-testid="simpan-profil"
             className="w-full rounded-[var(--radius-control)] bg-[#7138F5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4B1DB8] disabled:opacity-60"
           >
-            {simpanProfil.isPending ? "Menyimpan…" : "Simpan profil"}
+            {simpanProfil.isPending ? t("akun.menyimpan") : t("akun.simpan_profil")}
           </button>
         </form>
 
@@ -267,7 +266,7 @@ export function AccountSettingsPage() {
           data-testid="form-sandi"
           className="mt-6 space-y-5 rounded-[var(--radius-card)] border border-line bg-white p-6"
         >
-          <h2 className="text-lg font-bold text-navy-800">Ganti kata sandi</h2>
+          <h2 className="text-lg font-bold text-navy-800">{t("akun.sandi_judul")}</h2>
           <p className="text-xs text-muted">
             Setelah kata sandi diganti, semua sesi di perangkat lain otomatis dikeluarkan.
           </p>
@@ -292,7 +291,7 @@ export function AccountSettingsPage() {
           ) : null}
 
           <Field
-            label="Kata sandi saat ini"
+            label={t("akun.sandi_lama")}
             type="password"
             name="currentPassword"
             autoComplete="current-password"
@@ -303,7 +302,7 @@ export function AccountSettingsPage() {
           />
 
           <Field
-            label="Kata sandi baru"
+            label={t("akun.sandi_baru")}
             type="password"
             name="newPassword"
             autoComplete="new-password"
@@ -311,11 +310,11 @@ export function AccountSettingsPage() {
             value={sandiBaru}
             onChange={(e) => setSandiBaru(e.target.value)}
             galat={pesanSandi("newPassword")}
-            petunjuk="Minimal 8 karakter, maksimal 72 karakter."
+            petunjuk={t("akun.sandi_petunjuk")}
           />
 
           <Field
-            label="Konfirmasi kata sandi baru"
+            label={t("akun.sandi_konfirmasi")}
             type="password"
             name="confirmPassword"
             autoComplete="new-password"
@@ -331,7 +330,7 @@ export function AccountSettingsPage() {
             data-testid="simpan-sandi"
             className="w-full rounded-[var(--radius-control)] bg-[#7138F5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4B1DB8] disabled:opacity-60"
           >
-            {gantiSandi.isPending ? "Memproses…" : "Ganti kata sandi"}
+            {gantiSandi.isPending ? t("akun.memproses") : t("akun.ganti_sandi")}
           </button>
         </form>
       </div>

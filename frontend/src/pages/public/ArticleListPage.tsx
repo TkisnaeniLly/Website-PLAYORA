@@ -7,16 +7,18 @@ import { useArticleFilters, useArticles } from "@/hooks/useArticles";
 import { extractApiError } from "@/lib/api";
 import {
   BATAS_ARTIKEL,
-  DESKRIPSI_TIPE,
   KATEGORI_PER_TIPE,
-  LABEL_KATEGORI,
-  LABEL_TIPE,
   hitungTotalHalamanArtikel,
 } from "@/lib/articles";
+import { useBahasa } from "@/app/bahasa";
+import { KUNCI_KATEGORI_ARTIKEL, KUNCI_TIPE_ARTIKEL } from "@/lib/i18n";
 import type { ArticleCategory, ArticleType } from "@/types/articles";
 
 export function ArticleListPage({ tipe }: { tipe: ArticleType }) {
+  const { t } = useBahasa();
   const [searchParams, setSearchParams] = useSearchParams();
+  const labelTipe = t(KUNCI_TIPE_ARTIKEL[tipe]);
+  const deskripsiTipe = t(tipe === "berita" ? "artikel.deskripsi_berita" : "artikel.deskripsi_panduan");
 
   const q = searchParams.get("q") ?? "";
   const kategori = searchParams.get("category") ?? "";
@@ -100,16 +102,14 @@ export function ArticleListPage({ tipe }: { tipe: ArticleType }) {
   return (
     <section className="playora-container py-6 sm:py-8">
       <header>
-        <h1 className="pl-title">
-          {LABEL_TIPE[tipe]}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">{DESKRIPSI_TIPE[tipe]}</p>
+        <h1 className="pl-title">{labelTipe}</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted">{deskripsiTipe}</p>
       </header>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
           <label htmlFor={`cari-${tipe}`} className="mb-1.5 block text-sm font-medium text-navy-800">
-            Cari {LABEL_TIPE[tipe].toLowerCase()}
+            {t("artikel.cari", { tipe: labelTipe.toLowerCase() })}
           </label>
           <input
             id={`cari-${tipe}`}
@@ -117,7 +117,7 @@ export function ArticleListPage({ tipe }: { tipe: ArticleType }) {
             type="search"
             value={kataKunci}
             onChange={(e) => setKataKunci(e.target.value)}
-            placeholder="Cari berdasarkan judul"
+            placeholder={t("artikel.cari_placeholder")}
             className="w-full rounded-[var(--radius-control)] border border-line bg-white px-3 py-2.5 text-sm"
           />
         </div>
@@ -127,7 +127,7 @@ export function ArticleListPage({ tipe }: { tipe: ArticleType }) {
             htmlFor={`kategori-${tipe}`}
             className="mb-1.5 block text-sm font-medium text-navy-800"
           >
-            Kategori
+            {t("artikel.kategori")}
           </label>
           <select
             id={`kategori-${tipe}`}
@@ -136,10 +136,10 @@ export function ArticleListPage({ tipe }: { tipe: ArticleType }) {
             onChange={(e) => ubahKategori(e.target.value)}
             className="w-full rounded-[var(--radius-control)] border border-line bg-white px-3 py-2.5 text-sm"
           >
-            <option value="">Semua kategori</option>
+            <option value="">{t("artikel.semua_kategori")}</option>
             {kategoriTersedia.map((nilai) => (
               <option key={nilai} value={nilai}>
-                {LABEL_KATEGORI[nilai]}
+                {t(KUNCI_KATEGORI_ARTIKEL[nilai])}
               </option>
             ))}
           </select>
@@ -149,8 +149,8 @@ export function ArticleListPage({ tipe }: { tipe: ArticleType }) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted" data-testid="jumlah-hasil">
           {daftar.data
-            ? `${daftar.data.total} ${LABEL_TIPE[tipe].toLowerCase()} ditemukan`
-            : "Memuat artikel…"}
+            ? t("artikel.jumlah", { jumlah: daftar.data.total, tipe: labelTipe.toLowerCase() })
+            : t("artikel.memuat")}
         </p>
 
         {adaFilter ? (
@@ -159,7 +159,7 @@ export function ArticleListPage({ tipe }: { tipe: ArticleType }) {
             onClick={bersihkanFilter}
             className="text-sm font-semibold text-navy-700 hover:underline"
           >
-            Hapus filter
+            {t("artikel.hapus_filter")}
           </button>
         ) : null}
       </div>
@@ -174,14 +174,14 @@ export function ArticleListPage({ tipe }: { tipe: ArticleType }) {
           />
         ) : daftar.data && daftar.data.items.length === 0 ? (
           <EmptyState
-            judul={`Tidak ada ${LABEL_TIPE[tipe].toLowerCase()} yang cocok`}
+            judul={t("artikel.kosong_judul", { tipe: labelTipe.toLowerCase() })}
             deskripsi={
               adaFilter
-                ? "Coba ubah kata kunci atau kategori yang digunakan."
-                : `Belum ada ${LABEL_TIPE[tipe].toLowerCase()} yang dipublikasikan.`
+                ? t("artikel.kosong_filter")
+                : t("artikel.kosong_umum", { tipe: labelTipe.toLowerCase() })
             }
             aksi={
-              adaFilter ? { label: "Hapus filter", onClick: bersihkanFilter } : undefined
+              adaFilter ? { label: t("artikel.hapus_filter"), onClick: bersihkanFilter } : undefined
             }
           />
         ) : (

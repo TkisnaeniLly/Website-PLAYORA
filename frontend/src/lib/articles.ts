@@ -77,6 +77,8 @@ export function buildArticleParams(
     params.limit = Math.floor(query.limit);
   }
 
+  if (query.lang && query.lang !== "id") params.lang = query.lang;
+
   return params;
 }
 
@@ -111,10 +113,11 @@ export async function getArticleFilters(): Promise<ArticleFilters> {
 export async function getArticleDetail(
   slug: string,
   type: ArticleType,
+  lang?: "id" | "en",
 ): Promise<ArticleDetail> {
   const response = await api.get<ApiSuccess<{ article: ArticleDetail }>>(
     `/articles/${encodeURIComponent(slug)}`,
-    { params: { type } },
+    { params: { type, ...(lang && lang !== "id" ? { lang } : {}) } },
   );
   return response.data.data.article;
 }

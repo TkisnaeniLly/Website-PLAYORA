@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
-import { LABEL_STATUS, WARNA_STATUS, formatRentangTanggal } from "@/lib/tournaments";
+import { WARNA_STATUS, formatRentangTanggal } from "@/lib/tournaments";
+import { useBahasa } from "@/app/bahasa";
+import { KUNCI_STATUS_TURNAMEN } from "@/lib/i18n";
 import type { TournamentListItem } from "@/types/tournaments";
 
 export function TournamentCard({ tournament }: { tournament: TournamentListItem }) {
+  const { t } = useBahasa();
+
   return (
     <article
       data-testid="kartu-turnamen"
@@ -13,7 +17,7 @@ export function TournamentCard({ tournament }: { tournament: TournamentListItem 
           className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${WARNA_STATUS[tournament.status]}`}
           data-testid="status-turnamen"
         >
-          {LABEL_STATUS[tournament.status]}
+          {t(KUNCI_STATUS_TURNAMEN[tournament.status])}
         </span>
 
         <span className="text-xs text-navy-400">{tournament.game.title}</span>
@@ -27,23 +31,23 @@ export function TournamentCard({ tournament }: { tournament: TournamentListItem 
 
       <dl className="mt-3 space-y-1.5 text-xs text-navy-400">
         <div className="flex gap-1">
-          <dt className="font-medium text-navy-300">Jadwal:</dt>
+          <dt className="font-medium text-navy-300">{t("turnamen.jadwal")}</dt>
           <dd>{formatRentangTanggal(tournament.startDate, tournament.endDate)}</dd>
         </div>
         <div className="flex gap-1">
-          <dt className="font-medium text-navy-300">Penyelenggara:</dt>
+          <dt className="font-medium text-navy-300">{t("turnamen.penyelenggara")}</dt>
           <dd className="line-clamp-1">{tournament.organizerName}</dd>
         </div>
         {tournament.prizePool ? (
           <div className="flex gap-1">
-            <dt className="font-medium text-navy-300">Hadiah:</dt>
+            <dt className="font-medium text-navy-300">{t("turnamen.hadiah")}</dt>
             <dd className="font-semibold text-gold">{tournament.prizePool}</dd>
           </div>
         ) : null}
       </dl>
 
       <Link to={`/tournaments/${tournament.slug}`} className="pl-link mt-4 inline-block">
-        Lihat detail →
+        {t("turnamen.lihat_detail")}
       </Link>
     </article>
   );

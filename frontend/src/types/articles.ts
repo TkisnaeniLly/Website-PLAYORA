@@ -57,6 +57,8 @@ export interface ArticlesQuery {
   category?: string;
   page?: number;
   limit?: number;
+  /** Bahasa konten (judul/isi) yang diminta. */
+  lang?: "id" | "en";
 }
 
 export interface ArticlesPageResult {

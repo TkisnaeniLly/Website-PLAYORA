@@ -2,15 +2,12 @@ import axios from "axios";
 import { Link, useParams } from "react-router-dom";
 import { useTournamentDetail } from "@/hooks/useTournaments";
 import { extractApiError } from "@/lib/api";
-import {
-  LABEL_STATUS,
-  WARNA_STATUS,
-  formatRentangTanggal,
-  formatTanggal,
-  labelPeringkat,
-} from "@/lib/tournaments";
+import { WARNA_STATUS, formatRentangTanggal, formatTanggal, labelPeringkat } from "@/lib/tournaments";
+import { useBahasa } from "@/app/bahasa";
+import { KUNCI_STATUS_TURNAMEN } from "@/lib/i18n";
 
 export function TournamentDetailPage() {
+  const { t, locale, tagLocale } = useBahasa();
   const { slug } = useParams<{ slug: string }>();
   const detail = useTournamentDetail(slug);
 
@@ -30,15 +27,13 @@ export function TournamentDetailPage() {
   if (tidakDitemukan) {
     return (
       <section className="playora-container py-20 text-center">
-        <h1 className="text-2xl font-bold text-navy-800">Turnamen tidak ditemukan</h1>
-        <p className="mt-2 text-sm text-muted">
-          Turnamen yang Anda cari tidak tersedia atau belum dipublikasikan.
-        </p>
+        <h1 className="text-2xl font-bold text-navy-800">{t("turnamen.detail.tidak_ada")}</h1>
+        <p className="mt-2 text-sm text-muted">{t("turnamen.detail.tidak_ada_pesan")}</p>
         <Link
           to="/tournaments"
           className="mt-6 inline-block rounded-[var(--radius-control)] bg-[#7138F5] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4B1DB8]"
         >
-          Kembali ke daftar turnamen
+          {t("turnamen.detail.kembali")}
         </Link>
       </section>
     );
@@ -47,16 +42,16 @@ export function TournamentDetailPage() {
   if (detail.isError || !detail.data) {
     return (
       <section className="playora-container py-20 text-center">
-        <h1 className="text-xl font-bold text-danger">Gagal memuat turnamen</h1>
+        <h1 className="text-xl font-bold text-danger">{t("turnamen.detail.gagal")}</h1>
         <p className="mt-2 text-sm text-muted">
-          {detail.error ? extractApiError(detail.error).message : "Terjadi kesalahan."}
+          {detail.error ? extractApiError(detail.error).message : t("umum.gagal")}
         </p>
         <button
           type="button"
           onClick={() => void detail.refetch()}
           className="mt-6 rounded-[var(--radius-control)] border border-navy-700 px-5 py-2.5 text-sm font-semibold text-navy-800"
         >
-          Coba lagi
+          {t("detailgame.coba_lagi")}
         </button>
       </section>
     );
@@ -78,7 +73,7 @@ export function TournamentDetailPage() {
             to="/tournaments"
             className="text-xs font-semibold uppercase tracking-widest text-accent-pink"
           >
-            ← Turnamen
+            {t("turnamen.detail.kembali")}
           </Link>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -86,7 +81,7 @@ export function TournamentDetailPage() {
               data-testid="status-turnamen"
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${WARNA_STATUS[turnamen.status]}`}
             >
-              {LABEL_STATUS[turnamen.status]}
+              {t(KUNCI_STATUS_TURNAMEN[turnamen.status])}
             </span>
             <Link
               to={`/games/${turnamen.game.slug}`}
@@ -101,7 +96,7 @@ export function TournamentDetailPage() {
           </h1>
 
           <p className="mt-3 text-sm text-navy-200">
-            Diselenggarakan oleh{" "}
+            {t("turnamen.detail.oleh")}{" "}
             <span className="font-semibold text-white">{turnamen.organizerName}</span>
           </p>
         </div>
@@ -110,7 +105,7 @@ export function TournamentDetailPage() {
       <div className="playora-container grid gap-8 py-10 lg:grid-cols-[1fr_320px]">
         <div className="space-y-8">
           <section>
-            <h2 className="text-lg font-bold text-navy-800">Tentang turnamen</h2>
+            <h2 className="text-lg font-bold text-navy-800">{t("turnamen.detail.tentang")}</h2>
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink">
               {turnamen.description}
             </p>
@@ -118,7 +113,7 @@ export function TournamentDetailPage() {
 
           {turnamen.requirements ? (
             <section>
-              <h2 className="text-lg font-bold text-navy-800">Persyaratan</h2>
+              <h2 className="text-lg font-bold text-navy-800">{t("turnamen.detail.persyaratan")}</h2>
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink">
                 {turnamen.requirements}
               </p>
@@ -126,12 +121,10 @@ export function TournamentDetailPage() {
           ) : null}
 
           <section data-testid="hasil-turnamen">
-            <h2 className="text-lg font-bold text-navy-800">Hasil turnamen</h2>
+            <h2 className="text-lg font-bold text-navy-800">{t("turnamen.detail.hasil")}</h2>
 
             {turnamen.results.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">
-                Hasil pertandingan belum tersedia.
-              </p>
+              <p className="mt-3 text-sm text-muted">{t("turnamen.detail.hasil_kosong")}</p>
             ) : (
               <ol className="mt-3 space-y-2">
                 {turnamen.results.map((hasil) => (
@@ -148,7 +141,7 @@ export function TournamentDetailPage() {
                       ) : null}
                     </div>
                     <span className="shrink-0 rounded-full bg-navy-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-navy-700">
-                      {labelPeringkat(hasil.position)}
+                      {labelPeringkat(hasil.position, locale)}
                     </span>
                   </li>
                 ))}
@@ -160,44 +153,44 @@ export function TournamentDetailPage() {
         <aside className="space-y-4">
           <div className="rounded-[var(--radius-card)] border border-line bg-white p-5">
             <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
-              Informasi
+              {t("turnamen.detail.informasi")}
             </h2>
 
             <dl className="mt-3 space-y-3 text-sm">
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted">Jadwal</dt>
+                <dt className="text-xs uppercase tracking-wide text-muted">{t("turnamen.detail.jadwal")}</dt>
                 <dd className="mt-0.5 font-medium text-ink">
-                  {formatRentangTanggal(turnamen.startDate, turnamen.endDate)}
+                  {formatRentangTanggal(turnamen.startDate, turnamen.endDate, tagLocale)}
                 </dd>
               </div>
 
               {turnamen.registrationDeadline ? (
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-muted">
-                    Batas pendaftaran
+                    {t("turnamen.detail.batas_daftar")}
                   </dt>
                   <dd className="mt-0.5 font-medium text-ink">
-                    {formatTanggal(turnamen.registrationDeadline)}
+                    {formatTanggal(turnamen.registrationDeadline, tagLocale)}
                   </dd>
                 </div>
               ) : null}
 
               {turnamen.format ? (
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted">Format</dt>
+                  <dt className="text-xs uppercase tracking-wide text-muted">{t("turnamen.detail.format")}</dt>
                   <dd className="mt-0.5 font-medium text-ink">{turnamen.format}</dd>
                 </div>
               ) : null}
 
               {turnamen.prizePool ? (
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted">Hadiah</dt>
+                  <dt className="text-xs uppercase tracking-wide text-muted">{t("turnamen.detail.hadiah")}</dt>
                   <dd className="mt-0.5 font-medium text-ink">{turnamen.prizePool}</dd>
                 </div>
               ) : null}
 
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted">Game</dt>
+                <dt className="text-xs uppercase tracking-wide text-muted">{t("turnamen.detail.game")}</dt>
                 <dd className="mt-0.5">
                   <Link
                     to={`/games/${turnamen.game.slug}`}
@@ -216,17 +209,17 @@ export function TournamentDetailPage() {
                 rel="noopener noreferrer"
                 className="mt-5 block rounded-[var(--radius-control)] bg-[#7138F5] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#4B1DB8]"
               >
-                Buka tautan pendaftaran
+                {t("turnamen.detail.daftar")}
               </a>
             ) : null}
 
             {turnamen.canManage ? (
               <div className="mt-4 grid gap-2">
                 <Link to={`/tournaments/${turnamen.id}/results/manage`} className="pl-btn text-center">
-                  Kelola hasil turnamen
+                  {t("turnamen.detail.kelola_hasil")}
                 </Link>
                 <Link to={`/tournaments/${turnamen.id}/change-requests`} className="pl-btn-outline text-center">
-                  Ajukan perubahan informasi
+                  {t("turnamen.detail.ajukan_perubahan")}
                 </Link>
               </div>
             ) : null}

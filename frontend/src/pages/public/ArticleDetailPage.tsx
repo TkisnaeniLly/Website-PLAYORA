@@ -3,21 +3,26 @@ import { Link, useParams } from "react-router-dom";
 import { BookmarkButton } from "@/components/ui/PersonalButtons";
 import { useArticleDetail } from "@/hooks/useArticles";
 import { extractApiError } from "@/lib/api";
-import { JALUR_TIPE, LABEL_KATEGORI, LABEL_TIPE } from "@/lib/articles";
+import { JALUR_TIPE } from "@/lib/articles";
+import { useBahasa } from "@/app/bahasa";
+import { KUNCI_KATEGORI_ARTIKEL, KUNCI_TIPE_ARTIKEL } from "@/lib/i18n";
 import type { ArticleType } from "@/types/articles";
 
-function formatTanggal(nilai: string | null): string {
-  if (!nilai) return "Belum terbit";
-  return new Date(nilai).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 export function ArticleDetailPage({ tipe }: { tipe: ArticleType }) {
+  const { t, tagLocale } = useBahasa();
   const { slug } = useParams<{ slug: string }>();
   const detail = useArticleDetail(slug, tipe);
+
+  const labelTipe = t(KUNCI_TIPE_ARTIKEL[tipe]);
+
+  const formatTanggal = (nilai: string | null): string => {
+    if (!nilai) return t("artikel.detail.belum_terbit");
+    return new Date(nilai).toLocaleDateString(tagLocale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
 
   const tidakDitemukan =
     axios.isAxiosError(detail.error) && detail.error.response?.status === 404;
@@ -35,17 +40,13 @@ export function ArticleDetailPage({ tipe }: { tipe: ArticleType }) {
   if (tidakDitemukan) {
     return (
       <section className="playora-container py-20 text-center">
-        <h1 className="text-2xl font-bold text-navy-800">
-          Artikel tidak ditemukan
-        </h1>
-        <p className="mt-2 text-sm text-muted">
-          Artikel yang Anda cari tidak tersedia atau belum dipublikasikan.
-        </p>
+        <h1 className="text-2xl font-bold text-navy-800">{t("artikel.detail.tidak_ada")}</h1>
+        <p className="mt-2 text-sm text-muted">{t("artikel.detail.tidak_ada_pesan")}</p>
         <Link
           to={JALUR_TIPE[tipe]}
           className="mt-6 inline-block rounded-[var(--radius-control)] bg-[#7138F5] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4B1DB8]"
         >
-          Kembali ke {LABEL_TIPE[tipe].toLowerCase()}
+          {t("artikel.detail.kembali_ke", { tipe: labelTipe.toLowerCase() })}
         </Link>
       </section>
     );
@@ -54,16 +55,16 @@ export function ArticleDetailPage({ tipe }: { tipe: ArticleType }) {
   if (detail.isError || !detail.data) {
     return (
       <section className="playora-container py-20 text-center">
-        <h1 className="text-xl font-bold text-danger">Gagal memuat artikel</h1>
+        <h1 className="text-xl font-bold text-danger">{t("artikel.detail.gagal")}</h1>
         <p className="mt-2 text-sm text-muted">
-          {detail.error ? extractApiError(detail.error).message : "Terjadi kesalahan."}
+          {detail.error ? extractApiError(detail.error).message : t("umum.gagal")}
         </p>
         <button
           type="button"
           onClick={() => void detail.refetch()}
           className="mt-6 rounded-[var(--radius-control)] border border-navy-700 px-5 py-2.5 text-sm font-semibold text-navy-800"
         >
-          Coba lagi
+          {t("detailgame.coba_lagi")}
         </button>
       </section>
     );
@@ -89,11 +90,13 @@ export function ArticleDetailPage({ tipe }: { tipe: ArticleType }) {
             to={JALUR_TIPE[tipe]}
             className="text-xs font-semibold uppercase tracking-widest text-accent-pink"
           >
-            ← {LABEL_TIPE[tipe]}
+            ← {labelTipe}
           </Link>
 
           <span className="mt-4 block text-[11px] font-bold uppercase tracking-wide text-accent-pink">
-            {LABEL_KATEGORI[artikel.category] ?? artikel.category}
+            {KUNCI_KATEGORI_ARTIKEL[artikel.category]
+              ? t(KUNCI_KATEGORI_ARTIKEL[artikel.category])
+              : artikel.category}
           </span>
 
           <h1 className="mt-2 text-2xl font-extrabold leading-tight sm:text-4xl">
@@ -138,7 +141,7 @@ export function ArticleDetailPage({ tipe }: { tipe: ArticleType }) {
         {artikel.game ? (
           <aside className="mt-10 rounded-[var(--radius-card)] border border-line bg-white p-5">
             <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
-              Game terkait
+              {t("artikel.detail.game_terkait")}
             </h2>
             <Link
               to={`/games/${artikel.game.slug}`}

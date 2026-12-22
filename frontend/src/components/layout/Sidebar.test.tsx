@@ -36,6 +36,14 @@ beforeEach(() => {
 });
 
 describe("Sidebar pengguna login", () => {
+  it("menampilkan logo PLAYORA pada pojok kiri atas", () => {
+    renderSidebar();
+
+    const logo = within(screen.getByTestId("sidebar")).getByAltText("PLAYORA");
+    expect(logo.tagName).toBe("IMG");
+    expect(logo.getAttribute("src")).toContain("logo-playora");
+  });
+
   it("hanya menampilkan menu utama dan ajakan Discord", () => {
     renderSidebar();
 
@@ -47,6 +55,7 @@ describe("Sidebar pengguna login", () => {
     expect(label).toEqual([
       "Beranda",
       "Jelajahi Game",
+      "Promo & Harga",
       "Berita",
       "Panduan",
       "Turnamen",

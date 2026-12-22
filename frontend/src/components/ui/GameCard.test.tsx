@@ -89,6 +89,6 @@ describe("GameCard", () => {
 
     const gambar = screen.getByRole("img");
     expect(gambar).toHaveAttribute("src", "https://contoh.id/valorant.jpg");
-    expect(gambar).toHaveAttribute("alt", "Sampul Valorant");
+    expect(gambar).toHaveAttribute("alt", "Valorant");
   });
 });

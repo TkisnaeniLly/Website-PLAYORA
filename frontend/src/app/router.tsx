@@ -4,6 +4,7 @@ import { RequireAuth, RequireRole } from "@/components/auth/Guards";
 import { HomePage } from "@/pages/public/HomePage";
 import { GamesPage } from "@/pages/public/GamesPage";
 import { GameDetailPage } from "@/pages/public/GameDetailPage";
+import { PromoPage } from "@/pages/public/PromoPage";
 import { ArticleListPage } from "@/pages/public/ArticleListPage";
 import { ArticleDetailPage } from "@/pages/public/ArticleDetailPage";
 import { TournamentsPage } from "@/pages/public/TournamentsPage";
@@ -78,6 +79,8 @@ export const router = createBrowserRouter([
 
       { path: "games", element: <GamesPage /> },
       { path: "games/:slug", element: <GameDetailPage /> },
+
+      { path: "promo", element: <PromoPage /> },
 
       { path: "news", element: <ArticleListPage tipe="berita" /> },
       { path: "news/:slug", element: <ArticleDetailPage tipe="berita" /> },

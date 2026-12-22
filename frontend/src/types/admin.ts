@@ -9,6 +9,8 @@ export interface AdminGameItem {
   slug: string;
   genre: string;
   description: string;
+  titleEn: string | null;
+  descriptionEn: string | null;
   developer: string | null;
   publisher: string | null;
   releaseDate: string | null;
@@ -26,6 +28,9 @@ export interface AdminArticleItem {
   slug: string;
   excerpt: string | null;
   content: string;
+  titleEn: string | null;
+  excerptEn: string | null;
+  contentEn: string | null;
   category: ArticleCategory;
   thumbnailUrl: string | null;
   status: AdminStatus;
@@ -74,6 +79,8 @@ export interface AdminGameInput {
   slug: string;
   description: string;
   genre: string;
+  titleEn?: string;
+  descriptionEn?: string;
   developer?: string;
   publisher?: string;
   releaseDate?: string;
@@ -88,6 +95,9 @@ export interface AdminArticleInput {
   slug: string;
   excerpt?: string;
   content: string;
+  titleEn?: string;
+  excerptEn?: string;
+  contentEn?: string;
   category: ArticleCategory;
   gameId?: string | null;
   thumbnailUrl?: string;

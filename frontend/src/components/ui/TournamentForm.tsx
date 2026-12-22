@@ -5,6 +5,7 @@ import { TextArea } from "./TextArea";
 import { useGames } from "@/hooks/useGames";
 import { extractApiError } from "@/lib/api";
 import type { SubmissionFormValues } from "@/types/submissions";
+import { useBahasa } from "@/app/bahasa";
 
 export interface TournamentFormProps {
   awal?: Partial<SubmissionFormValues>;
@@ -38,6 +39,7 @@ export function TournamentForm({
   galat,
   onSubmit,
 }: TournamentFormProps) {
+  const { t } = useBahasa();
   const [nilai, setNilai] = useState<SubmissionFormValues>({ ...KOSONG, ...awal });
   const katalog = useGames({ page: 1, limit: 48 });
 
@@ -81,13 +83,13 @@ export function TournamentForm({
       ) : null}
 
       <Field
-        label="Judul turnamen"
+        label={t("form.judul")}
         name="title"
         required
         value={nilai.title}
         onChange={(e) => ubah("title", e.target.value)}
         galat={pesanField("title")}
-        placeholder="Contoh: Turnamen Kampus Mobile Legends 2027"
+        placeholder={t("form.judul_placeholder")}
       />
 
       <div className="space-y-1.5">
@@ -107,7 +109,7 @@ export function TournamentForm({
           ].join(" ")}
         >
           <option value="">
-            {katalog.isPending ? "Memuat game…" : "Pilih game"}
+            {katalog.isPending ? t("form.memuat_game") : t("form.pilih_game")}
           </option>
           {(katalog.data?.items ?? []).map((game) => (
             <option key={game.id} value={game.id}>
@@ -123,29 +125,29 @@ export function TournamentForm({
       </div>
 
       <Field
-        label="Nama penyelenggara"
+        label={t("form.penyelenggara")}
         name="organizerName"
         required
         value={nilai.organizerName}
         onChange={(e) => ubah("organizerName", e.target.value)}
         galat={pesanField("organizerName")}
-        placeholder="Contoh: Himpunan Mahasiswa Teknik Informatika"
+        placeholder={t("form.penyelenggara_placeholder")}
       />
 
       <TextArea
-        label="Deskripsi turnamen"
+        label={t("form.deskripsi")}
         name="description"
         rows={4}
         required
         value={nilai.description}
         onChange={(e) => ubah("description", e.target.value)}
         galat={pesanField("description")}
-        petunjuk="Minimal 20 karakter. Jelaskan format dan gambaran umum turnamen."
+        petunjuk={t("form.deskripsi_petunjuk")}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Field
-          label="Tanggal mulai"
+          label={t("form.tanggal_mulai")}
           type="date"
           name="startDate"
           required
@@ -154,7 +156,7 @@ export function TournamentForm({
           galat={pesanField("startDate")}
         />
         <Field
-          label="Tanggal selesai"
+          label={t("form.tanggal_selesai")}
           type="date"
           name="endDate"
           required
@@ -163,28 +165,28 @@ export function TournamentForm({
           galat={pesanField("endDate")}
         />
         <Field
-          label="Batas pendaftaran"
+          label={t("form.batas_daftar")}
           type="date"
           name="registrationDeadline"
           value={nilai.registrationDeadline ?? ""}
           onChange={(e) => ubah("registrationDeadline", e.target.value)}
           galat={pesanField("registrationDeadline")}
-          petunjuk="Opsional."
+          petunjuk={t("form.opsional")}
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="Format turnamen"
+          label={t("form.format")}
           name="format"
           required
           value={nilai.format}
           onChange={(e) => ubah("format", e.target.value)}
           galat={pesanField("format")}
-          placeholder="Contoh: 5v5, grup + gugur"
+          placeholder={t("form.format_placeholder")}
         />
         <Field
-          label="Jumlah tim"
+          label={t("form.jumlah_tim")}
           type="number"
           name="teamCount"
           min={2}
@@ -193,56 +195,56 @@ export function TournamentForm({
           value={String(nilai.teamCount)}
           onChange={(e) => ubah("teamCount", Number(e.target.value))}
           galat={pesanField("teamCount")}
-          petunjuk="Antara 2 dan 512 tim."
+          petunjuk={t("form.jumlah_tim_petunjuk")}
         />
       </div>
 
       <Field
-        label="Hadiah"
+        label={t("form.hadiah")}
         name="prizePool"
         value={nilai.prizePool ?? ""}
         onChange={(e) => ubah("prizePool", e.target.value)}
         galat={pesanField("prizePool")}
-        petunjuk="Opsional. Contoh: Rp5.000.000"
+        petunjuk={t("form.hadiah_petunjuk")}
       />
 
       <TextArea
-        label="Persyaratan peserta"
+        label={t("form.persyaratan")}
         name="requirements"
         rows={3}
         value={nilai.requirements ?? ""}
         onChange={(e) => ubah("requirements", e.target.value)}
         galat={pesanField("requirements")}
-        petunjuk="Opsional."
+        petunjuk={t("form.opsional")}
       />
 
       <Field
-        label="Metode pendaftaran"
+        label={t("form.metode")}
         name="registrationMethod"
         required
         value={nilai.registrationMethod}
         onChange={(e) => ubah("registrationMethod", e.target.value)}
         galat={pesanField("registrationMethod")}
-        placeholder="Contoh: Formulir daring / WhatsApp penyelenggara"
+        placeholder={t("form.metode_placeholder")}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="Tautan pendaftaran"
+          label={t("form.tautan")}
           name="registrationUrl"
           value={nilai.registrationUrl ?? ""}
           onChange={(e) => ubah("registrationUrl", e.target.value)}
           galat={pesanField("registrationUrl")}
           placeholder="https://..."
-          petunjuk="Isi salah satu: tautan atau kontak."
+          petunjuk={t("form.tautan_petunjuk")}
         />
         <Field
-          label="Kontak penyelenggara"
+          label={t("form.kontak")}
           name="contact"
           value={nilai.contact ?? ""}
           onChange={(e) => ubah("contact", e.target.value)}
           galat={pesanField("contact")}
-          placeholder="Email atau nomor telepon"
+          placeholder={t("form.kontak_placeholder")}
         />
       </div>
 
@@ -256,7 +258,7 @@ export function TournamentForm({
         disabled={sedangProses}
         className="w-full rounded-[var(--radius-control)] bg-[#7138F5] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4B1DB8] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {sedangProses ? "Mengirim…" : labelTombol}
+        {sedangProses ? t("form.mengirim") : labelTombol}
       </button>
     </form>
   );

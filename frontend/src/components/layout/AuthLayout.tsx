@@ -9,17 +9,7 @@ import { Link, Outlet } from "react-router-dom";
 export function AuthLayout() {
   return (
     <div className="flex min-h-screen flex-col" data-testid="layout-auth">
-      <header className="flex items-center justify-between px-5 py-4 sm:px-8">
-        <Link
-          to="/"
-          className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white"
-        >
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#7135f5] to-[#8b4cff] text-base font-black text-white">
-            P
-          </span>
-          PLAYORA
-        </Link>
-
+      <header className="flex items-center justify-end px-5 py-4 sm:px-8">
         <Link
           to="/"
           data-testid="kembali-ke-situs"

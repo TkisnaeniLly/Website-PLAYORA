@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { getHealth } from "@/lib/api";
 import { useGames } from "@/hooks/useGames";
 import { useArticles } from "@/hooks/useArticles";
 import { useUpcomingTournaments } from "@/hooks/useTournaments";
 import { GameCard } from "@/components/ui/GameCard";
 import { GameSkeletonGrid } from "@/components/ui/States";
-import { articlePath, LABEL_KATEGORI } from "@/lib/articles";
+import { articlePath } from "@/lib/articles";
 import { formatRentangTanggal } from "@/lib/tournaments";
+import { useBahasa } from "@/app/bahasa";
+import { KUNCI_KATEGORI_ARTIKEL } from "@/lib/i18n";
 import type { GameListItem } from "@/types/games";
 
-function formatTanggalSingkat(nilai: string | null): string {
+function formatTanggalSingkat(nilai: string | null, tagLocale: string): string {
   if (!nilai) return "—";
-  return new Date(nilai).toLocaleDateString("id-ID", {
+  return new Date(nilai).toLocaleDateString(tagLocale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -26,19 +26,21 @@ function Hero({ game, indeks, total, onPindah }: {
   total: number;
   onPindah: (baru: number) => void;
 }) {
+  const { t } = useBahasa();
+
   if (!game) {
     return (
       <div className="relative flex h-[340px] items-center overflow-hidden rounded-[22px] border border-line bg-gradient-to-r from-[#171344] via-[#46218a] to-[#171344] px-8">
         <div className="max-w-md">
-          <span className="pl-eyebrow">Selamat datang</span>
+          <span className="pl-eyebrow">{t("beranda.selamat_datang")}</span>
           <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
-            Dunia game dalam satu tempat.
+            {t("beranda.judul")}
           </h1>
           <p className="mt-3 text-sm text-navy-300">
-            Katalog game, berita &amp; panduan, serta direktori turnamen.
+            {t("beranda.subjudul")}
           </p>
           <Link to="/games" className="pl-btn mt-5">
-            Jelajahi game →
+            {t("beranda.jelajahi")}
           </Link>
         </div>
       </div>
@@ -63,7 +65,7 @@ function Hero({ game, indeks, total, onPindah }: {
       }
     >
       <div className="absolute left-[6%] top-[15%] z-10 max-w-[430px]">
-        <span className="pl-eyebrow">Game populer</span>
+        <span className="pl-eyebrow">{t("beranda.game_populer")}</span>
         <h1 className="mt-3 text-[30px] font-extrabold leading-[1.15] tracking-tight text-white sm:text-[35px]">
           {game.title}
         </h1>
@@ -71,10 +73,10 @@ function Hero({ game, indeks, total, onPindah }: {
           {game.genre}
           {game.platforms.length > 0 ? ` · ${game.platforms.map((p) => p.platform.name).join(", ")}` : ""}
           {" — "}
-          temukan detail, berita, dan turnamen terkait.
+          {t("beranda.hero_ajakan")}
         </p>
         <Link to={`/games/${game.slug}`} className="pl-btn mt-4">
-          Lihat detail →
+          {t("beranda.lihat_detail")}
         </Link>
       </div>
 
@@ -82,7 +84,7 @@ function Hero({ game, indeks, total, onPindah }: {
         <>
           <button
             type="button"
-            aria-label="Slide sebelumnya"
+            aria-label={t("beranda.slide_sebelumnya")}
             onClick={() => onPindah((indeks - 1 + total) % total)}
             className="absolute left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#12152bbd] text-xl text-white sm:flex"
           >
@@ -90,7 +92,7 @@ function Hero({ game, indeks, total, onPindah }: {
           </button>
           <button
             type="button"
-            aria-label="Slide berikutnya"
+            aria-label={t("beranda.slide_berikutnya")}
             onClick={() => onPindah((indeks + 1) % total)}
             className="absolute right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#12152bbd] text-xl text-white sm:flex"
           >
@@ -102,7 +104,7 @@ function Hero({ game, indeks, total, onPindah }: {
               <button
                 key={i}
                 type="button"
-                aria-label={`Slide ${i + 1}`}
+                aria-label={t("beranda.slide_ke", { nomor: i + 1 })}
                 onClick={() => onPindah(i)}
                 className={[
                   "h-2 rounded-full transition-all",
@@ -117,40 +119,8 @@ function Hero({ game, indeks, total, onPindah }: {
   );
 }
 
-function StatusSistem() {
-  const { data, isError } = useQuery({
-    queryKey: ["health"],
-    queryFn: getHealth,
-    retry: 1,
-    refetchInterval: 60_000,
-  });
-
-  const sehat = !isError && data?.status === "ok";
-
-  return (
-    <div
-      data-testid="status-sistem"
-      data-status={isError ? "error" : (data?.status ?? "memuat")}
-      className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-line bg-[#111528] px-4 py-3 text-xs text-navy-400"
-    >
-      <span className="flex items-center gap-2 font-semibold text-navy-200">
-        <span
-          aria-hidden="true"
-          className={["inline-block h-2 w-2 rounded-full", sehat ? "bg-success" : "bg-warning"].join(" ")}
-        />
-        Status layanan
-      </span>
-      <span>API: {isError ? "terputus" : "terhubung"}</span>
-      <span data-testid="status-database">
-        Database: {isError ? "tidak diketahui" : data?.database === "connected" ? "terhubung" : "terputus"}
-      </span>
-      <span>Latensi: {data?.databaseLatencyMs == null ? "—" : `${data.databaseLatencyMs} ms`}</span>
-      <span>Lingkungan: {data?.environment ?? "—"}</span>
-    </div>
-  );
-}
-
 export function HomePage() {
+  const { t, tagLocale } = useBahasa();
   const { data: gameData, isPending: gamePending } = useGames({ limit: 5 });
   const { data: artikelData } = useArticles({ limit: 3 });
   const { data: turnamenData } = useUpcomingTournaments(2);
@@ -174,9 +144,9 @@ export function HomePage() {
           <Hero game={heroGame} indeks={slide} total={Math.min(games.length, 5)} onPindah={setSlide} />
 
           <div className="mb-4 mt-7 flex items-center justify-between px-1">
-            <h2 className="pl-section-title">🎮 Game populer</h2>
+            <h2 className="pl-section-title">🎮 {t("beranda.game_populer")}</h2>
             <Link to="/games" className="pl-link">
-              Lihat semua →
+              {t("beranda.lihat_semua")}
             </Link>
           </div>
 
@@ -184,7 +154,7 @@ export function HomePage() {
             <GameSkeletonGrid jumlah={5} />
           ) : games.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-line bg-[#111528] px-5 py-10 text-center text-sm text-navy-400">
-              Belum ada game yang dipublikasikan.
+              {t("beranda.belum_game")}
             </p>
           ) : (
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5" data-testid="grid-game-populer">
@@ -196,9 +166,9 @@ export function HomePage() {
 
           <section className="mt-6 rounded-[var(--radius-card)] border border-line bg-gradient-to-br from-[#171a34] to-[#111528] p-5">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="pl-section-title">📰 Berita terbaru</h2>
+              <h2 className="pl-section-title">📰 {t("beranda.berita_terbaru")}</h2>
               <Link to="/news" className="pl-link">
-                Lihat semua →
+                {t("beranda.lihat_semua")}
               </Link>
             </div>
 
@@ -213,7 +183,7 @@ export function HomePage() {
                       {item.thumbnailUrl ? (
                         <img src={item.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
                       ) : (
-                        LABEL_KATEGORI[item.category] ?? item.category
+                        t(KUNCI_KATEGORI_ARTIKEL[item.category])
                       )}
                     </span>
                     <span className="min-w-0">
@@ -221,14 +191,14 @@ export function HomePage() {
                         {item.title}
                       </span>
                       <span className="mt-1 block text-[11px] text-navy-400">
-                        {formatTanggalSingkat(item.publishedAt)}
+                        {formatTanggalSingkat(item.publishedAt, tagLocale)}
                       </span>
                     </span>
                   </Link>
                 </li>
               ))}
               {artikel.length === 0 ? (
-                <li className="text-sm text-navy-400">Belum ada berita.</li>
+                <li className="text-sm text-navy-400">{t("beranda.belum_berita")}</li>
               ) : null}
             </ul>
           </section>
@@ -237,15 +207,15 @@ export function HomePage() {
         <aside className="flex min-w-0 flex-col gap-4">
           <section className="rounded-[var(--radius-card)] border border-line bg-gradient-to-br from-[#171a34] to-[#111528] p-4" data-testid="turnamen-mendatang">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-white">🏆 Turnamen mendatang</h2>
+              <h2 className="text-base font-bold text-white">🏆 {t("beranda.turnamen_mendatang")}</h2>
               <Link to="/tournaments" className="pl-link">
-                Lihat semua →
+                {t("beranda.lihat_semua")}
               </Link>
             </div>
 
             {turnamen.length === 0 ? (
               <p className="rounded-xl border border-dashed border-line px-3 py-6 text-center text-xs text-navy-400">
-                Belum ada turnamen mendatang.
+                {t("beranda.belum_turnamen")}
               </p>
             ) : (
               <ul className="space-y-2.5">
@@ -269,7 +239,7 @@ export function HomePage() {
                         <p className="mt-0.5 text-sm font-extrabold text-gold">{item.prizePool}</p>
                       ) : null}
                       <Link to={`/tournaments/${item.slug}`} className="pl-btn mt-2 w-full !px-2 !py-1.5 !text-[11px]">
-                        Lihat detail
+                        {t("beranda.lihat_detail")}
                       </Link>
                     </div>
                   </li>
@@ -279,17 +249,17 @@ export function HomePage() {
           </section>
 
           <section className="rounded-[var(--radius-card)] border border-line bg-gradient-to-br from-[#171a34] to-[#111528] p-4">
-            <h2 className="mb-3 text-base font-bold text-white">📖 Panduan pilihan</h2>
+            <h2 className="mb-3 text-base font-bold text-white">📖 {t("beranda.panduan_pilihan")}</h2>
             <ul className="space-y-2">
               {artikel.slice(0, 3).map((item) => (
                 <li key={item.id} className="border-b border-line/60 pb-2 last:border-0 last:pb-0">
                   <Link to={articlePath(item.category, item.slug)} className="text-[13px] font-medium text-navy-200 hover:text-white">
                     {item.title}
                   </Link>
-                  <p className="text-[11px] text-navy-400">{formatTanggalSingkat(item.publishedAt)}</p>
+                  <p className="text-[11px] text-navy-400">{formatTanggalSingkat(item.publishedAt, tagLocale)}</p>
                 </li>
               ))}
-              {artikel.length === 0 ? <li className="text-xs text-navy-400">Belum ada panduan.</li> : null}
+              {artikel.length === 0 ? <li className="text-xs text-navy-400">{t("beranda.belum_panduan")}</li> : null}
             </ul>
           </section>
 
@@ -301,18 +271,16 @@ export function HomePage() {
             }}
           >
             <p className="text-3xl">🚀</p>
-            <h2 className="mt-2 text-base font-bold text-white">Siap untuk petualangan berikutnya?</h2>
+            <h2 className="mt-2 text-base font-bold text-white">{t("beranda.cta_judul")}</h2>
             <p className="mt-1 text-[11px] leading-relaxed text-[#ded9ff]">
-              Bergabunglah dengan PLAYORA dan simpan favorit, ikuti turnamen, serta kelola pengajuan.
+              {t("beranda.cta_deskripsi")}
             </p>
             <Link to="/register" className="pl-btn mt-3 !px-3 !py-2 !text-xs">
-              Daftar sekarang →
+              {t("beranda.cta_tombol")}
             </Link>
           </section>
         </aside>
       </div>
-
-      <StatusSistem />
     </div>
   );
 }

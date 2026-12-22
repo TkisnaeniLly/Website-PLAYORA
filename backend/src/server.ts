@@ -2,8 +2,8 @@ import { app } from "./app";
 import { env } from "./config/env";
 import { prisma } from "./config/prisma";
 
-const server = app.listen(env.PORT, () => {
-  console.log(`[PLAYORA] API berjalan di http://localhost:${env.PORT}/api/v1`);
+const server = app.listen(env.PORT, "0.0.0.0", () => {
+  console.log(`[PLAYORA] API berjalan pada port ${env.PORT}/api/v1`);
   console.log(`[PLAYORA] Lingkungan: ${env.NODE_ENV}`);
 });
 

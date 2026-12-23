@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useFavorites, useToggleFavorite } from "@/hooks/usePersonal";
 import { isFavorited } from "@/lib/personal";
 import { useBahasa } from "@/app/bahasa";
+import { ambilIkonGame } from "@/lib/assets";
 import type { GameListItem } from "@/types/games";
 
 function Inisial({ judul }: { judul: string }) {
@@ -55,6 +56,7 @@ function TombolFavorit({ gameId }: { gameId: string }) {
 export function GameCard({ game }: { game: GameListItem }) {
   const { t } = useBahasa();
   const tahun = game.releaseDate ? new Date(game.releaseDate).getFullYear() : null;
+  const gambar = ambilIkonGame(game);
 
   return (
     <article
@@ -63,9 +65,9 @@ export function GameCard({ game }: { game: GameListItem }) {
     >
       <Link to={`/games/${game.slug}`} className="block focus:outline-none">
         <div className="relative h-[150px] overflow-hidden bg-[#1a1d38]">
-          {game.coverImageUrl ? (
+          {gambar ? (
             <img
-              src={game.coverImageUrl}
+              src={gambar}
               alt={game.title}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

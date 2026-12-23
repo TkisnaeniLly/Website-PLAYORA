@@ -42,8 +42,8 @@ backend/prisma/*.db-journal
 .omo/
 .codegraph/
 
-# Upload lokal sementara
-uploads/
+# Upload lokal sementara (hanya folder root, bukan modul backend/src/modules/uploads)
+/uploads/
 
 # Unggahan gambar lokal (backend/storage/uploads)
 backend/storage/uploads/

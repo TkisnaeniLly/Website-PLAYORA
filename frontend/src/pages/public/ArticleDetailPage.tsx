@@ -6,6 +6,7 @@ import { extractApiError } from "@/lib/api";
 import { JALUR_TIPE } from "@/lib/articles";
 import { useBahasa } from "@/app/bahasa";
 import { KUNCI_KATEGORI_ARTIKEL, KUNCI_TIPE_ARTIKEL } from "@/lib/i18n";
+import { ambilGambarArtikel } from "@/lib/assets";
 import type { ArticleType } from "@/types/articles";
 
 export function ArticleDetailPage({ tipe }: { tipe: ArticleType }) {
@@ -71,6 +72,7 @@ export function ArticleDetailPage({ tipe }: { tipe: ArticleType }) {
   }
 
   const artikel = detail.data;
+  const gambarArtikel = ambilGambarArtikel(artikel);
   const paragraf = artikel.content
     .split(/\n{2,}/)
     .map((bagian) => bagian.trim())
@@ -116,9 +118,9 @@ export function ArticleDetailPage({ tipe }: { tipe: ArticleType }) {
       </div>
 
       <div className="playora-container max-w-3xl">
-        {artikel.thumbnailUrl ? (
+        {gambarArtikel ? (
           <img
-            src={artikel.thumbnailUrl}
+            src={gambarArtikel}
             alt={`Ilustrasi ${artikel.title}`}
             className="-mt-6 mb-8 w-full rounded-[var(--radius-card)] object-cover"
           />

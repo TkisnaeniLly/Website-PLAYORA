@@ -7,6 +7,7 @@ import { extractApiError } from "@/lib/api";
 import { articlePath } from "@/lib/articles";
 import { useBahasa } from "@/app/bahasa";
 import { KUNCI_KATEGORI_ARTIKEL } from "@/lib/i18n";
+import { ambilBannerGame, ambilIkonGame } from "@/lib/assets";
 
 export function GameDetailPage() {
   const { t, tagLocale } = useBahasa();
@@ -68,14 +69,16 @@ export function GameDetailPage() {
   }
 
   const game = detail.data;
+  const banner = ambilBannerGame(game);
+  const ikon = ambilIkonGame(game);
 
   return (
     <article data-testid="game-detail">
       <header
         className="relative overflow-hidden border-b border-line text-white"
         style={{
-          backgroundImage: game.coverImageUrl
-            ? `linear-gradient(90deg, rgba(11,11,24,.97), rgba(11,11,24,.82) 45%, rgba(11,11,24,.55)), url(${game.coverImageUrl})`
+          backgroundImage: banner
+            ? `linear-gradient(90deg, rgba(11,11,24,.97), rgba(11,11,24,.82) 45%, rgba(11,11,24,.55)), url(${banner})`
             : "linear-gradient(90deg, #171344, #2b1a5e 55%, #0b0b18)",
           backgroundSize: "cover",
           backgroundPosition: "center",
@@ -83,9 +86,9 @@ export function GameDetailPage() {
       >
         <div className="playora-container grid gap-8 py-8 sm:py-10 md:grid-cols-[220px_1fr]">
           <div className="aspect-[3/4] w-full max-w-[220px] overflow-hidden rounded-[var(--radius-card)] border border-line bg-[#1d1b36] shadow-2xl">
-            {game.coverImageUrl ? (
+            {ikon ? (
               <img
-                src={game.coverImageUrl}
+                src={ikon}
                 alt={`Sampul ${game.title}`}
                 className="h-full w-full object-cover"
               />

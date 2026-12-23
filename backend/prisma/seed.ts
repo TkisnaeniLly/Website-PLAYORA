@@ -87,6 +87,7 @@ const GAMES = [
     developer: "Moonton",
     publisher: "Moonton",
     releaseDate: new Date("2016-07-14"),
+    coverImageUrl: "/images/icons/mobile-legends.jpg",
     isPopular: true,
     platforms: [ID.platformMobile],
     description:
@@ -100,6 +101,7 @@ const GAMES = [
     developer: "Riot Games",
     publisher: "Riot Games",
     releaseDate: new Date("2020-06-02"),
+    coverImageUrl: "/images/icons/valorant.jpg",
     isPopular: true,
     platforms: [ID.platformPc],
     description:
@@ -113,6 +115,7 @@ const GAMES = [
     developer: "HoYoverse",
     publisher: "HoYoverse",
     releaseDate: new Date("2020-09-28"),
+    coverImageUrl: "/images/icons/genshin-impact.jpg",
     isPopular: true,
     platforms: [ID.platformPc, ID.platformPs5, ID.platformMobile],
     description:
@@ -126,6 +129,7 @@ const GAMES = [
     developer: "EA Vancouver",
     publisher: "EA Sports",
     releaseDate: new Date("2025-09-26"),
+    coverImageUrl: "/images/icons/ea-sports-fc-26.jpg",
     isPopular: false,
     platforms: [ID.platformPc, ID.platformPs5, ID.platformXbox],
     description:
@@ -139,6 +143,7 @@ const GAMES = [
     developer: "Nintendo EPD",
     publisher: "Nintendo",
     releaseDate: new Date("2023-05-12"),
+    coverImageUrl: "/images/icons/zelda-tears-of-the-kingdom.jpg",
     isPopular: false,
     platforms: [ID.platformSwitch],
     description:
@@ -152,6 +157,7 @@ const GAMES = [
     developer: "FromSoftware",
     publisher: "Bandai Namco",
     releaseDate: new Date("2022-02-25"),
+    coverImageUrl: "/images/icons/elden-ring.jpg",
     isPopular: true,
     platforms: [ID.platformPc, ID.platformPs5, ID.platformXbox],
     description:
@@ -166,6 +172,7 @@ const ARTICLES = [
     slug: "jadwal-turnamen-esports-nasional-kuartal-pertama-2027",
     category: "NEWS" as const,
     gameId: ID.gameMlbb,
+    thumbnailUrl: "/images/berita/poster-jadwal-turnamen-esports.jpeg",
     excerpt:
       "Rangkaian turnamen esports nasional kuartal pertama 2027 telah diumumkan. Berikut daftar tanggal dan kota penyelenggaraannya.",
     content:
@@ -177,6 +184,7 @@ const ARTICLES = [
     slug: "pembaruan-musim-baru-mobile-legends",
     category: "UPDATE" as const,
     gameId: ID.gameMlbb,
+    thumbnailUrl: "/images/berita/poster-pembaruan-mobile-legends.jpeg",
     excerpt:
       "Penyesuaian keseimbangan hero, perubahan item, dan penyesuaian peta menjadi sorotan pada pembaruan musim terbaru.",
     content:
@@ -188,6 +196,7 @@ const ARTICLES = [
     slug: "lima-tips-meningkatkan-akurasi-aim-valorant",
     category: "TIPS" as const,
     gameId: ID.gameValorant,
+    thumbnailUrl: "/images/panduan/panduan-tips-aim-valorant.jpeg",
     excerpt:
       "Latihan rutin, pengaturan sensitivitas, dan disiplin crosshair placement memberi dampak paling besar pada akurasi.",
     content:
@@ -199,6 +208,7 @@ const ARTICLES = [
     slug: "panduan-memulai-genshin-impact",
     category: "TUTORIAL" as const,
     gameId: ID.gameGenshin,
+    thumbnailUrl: "/images/panduan/panduan-memulai-genshin-impact.jpeg",
     excerpt:
       "Urutan eksplorasi, pengelolaan resin, dan prioritas peningkatan karakter untuk pemain yang baru memulai.",
     content:
@@ -210,6 +220,7 @@ const ARTICLES = [
     slug: "analisis-meta-turnamen-elden-ring-komunitas",
     category: "ESPORTS" as const,
     gameId: ID.gameElden,
+    thumbnailUrl: "/images/berita/poster-analisis-elden-ring.jpeg",
     excerpt:
       "Susunan build yang paling sering muncul pada turnamen komunitas dan alasan di balik popularitasnya.",
     content:
@@ -221,6 +232,7 @@ const ARTICLES = [
     slug: "komunitas-lokal-gelar-turnamen-amal-pendidikan",
     category: "NEWS" as const,
     gameId: "__FC__",
+    thumbnailUrl: "/images/berita/poster-turnamen-amal-pendidikan.jpeg",
     excerpt:
       "Turnamen amal komunitas berhasil mengumpulkan dana untuk program beasiswa pendidikan.",
     content:
@@ -318,6 +330,7 @@ async function main() {
       excerpt: artikel.excerpt,
       content: artikel.content,
       category: artikel.category,
+      thumbnailUrl: artikel.thumbnailUrl ?? null,
       status: "PUBLISHED" as const,
       publishedAt: new Date(`2026-10-${String(10 + indeks).padStart(2, "0")}T09:00:00Z`),
       authorId: ID.admin,

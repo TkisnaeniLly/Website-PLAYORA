@@ -8,6 +8,7 @@ import { GameSkeletonGrid } from "@/components/ui/States";
 import { articlePath } from "@/lib/articles";
 import { formatRentangTanggal } from "@/lib/tournaments";
 import { useBahasa } from "@/app/bahasa";
+import { ambilBannerGame, ambilGambarArtikel } from "@/lib/assets";
 import { KUNCI_KATEGORI_ARTIKEL } from "@/lib/i18n";
 import type { GameListItem } from "@/types/games";
 
@@ -27,6 +28,7 @@ function Hero({ game, indeks, total, onPindah }: {
   onPindah: (baru: number) => void;
 }) {
   const { t } = useBahasa();
+  const banner = ambilBannerGame(game);
 
   if (!game) {
     return (
@@ -52,9 +54,9 @@ function Hero({ game, indeks, total, onPindah }: {
       data-testid="hero"
       className="relative h-[340px] overflow-hidden rounded-[22px] border border-line"
       style={
-        game.coverImageUrl
+        banner
           ? {
-              backgroundImage: `linear-gradient(90deg, rgba(13,15,43,.95), rgba(13,15,43,.68) 45%, rgba(13,15,43,.12)), url(${game.coverImageUrl})`,
+              backgroundImage: `linear-gradient(90deg, rgba(13,15,43,.95), rgba(13,15,43,.68) 45%, rgba(13,15,43,.12)), url(${banner})`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }
@@ -173,15 +175,17 @@ export function HomePage() {
             </div>
 
             <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-              {artikel.map((item) => (
+              {artikel.map((item) => {
+                const gambarArtikel = ambilGambarArtikel(item);
+                return (
                 <li key={item.id}>
                   <Link
                     to={articlePath(item.category, item.slug)}
                     className="flex h-full gap-3 rounded-xl border border-line bg-[#1a1d38] p-2.5 transition-colors hover:border-[#7845e9]"
                   >
                     <span className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#262246] text-[10px] font-bold uppercase text-navy-300">
-                      {item.thumbnailUrl ? (
-                        <img src={item.thumbnailUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+                      {gambarArtikel ? (
+                        <img src={gambarArtikel} alt="" className="h-full w-full object-cover" loading="lazy" />
                       ) : (
                         t(KUNCI_KATEGORI_ARTIKEL[item.category])
                       )}
@@ -196,7 +200,8 @@ export function HomePage() {
                     </span>
                   </Link>
                 </li>
-              ))}
+                );
+              })}
               {artikel.length === 0 ? (
                 <li className="text-sm text-navy-400">{t("beranda.belum_berita")}</li>
               ) : null}

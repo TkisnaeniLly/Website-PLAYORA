@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { articlePath } from "@/lib/articles";
 import { useBahasa } from "@/app/bahasa";
 import { KUNCI_KATEGORI_ARTIKEL } from "@/lib/i18n";
+import { ambilGambarArtikel } from "@/lib/assets";
 import type { ArticleListItem } from "@/types/articles";
 
 export function ArticleCard({
@@ -15,6 +16,7 @@ export function ArticleCard({
   const tujuan = articlePath(article.category, article.slug);
   const kompak = variant === "kompak";
   const labelKategori = t(KUNCI_KATEGORI_ARTIKEL[article.category]);
+  const gambar = ambilGambarArtikel(article);
 
   function formatTanggal(nilai: string | null): string {
     if (!nilai) return t("artikel.belum_terbit");
@@ -41,9 +43,9 @@ export function ArticleCard({
             kompak ? "aspect-[16/10]" : "aspect-[16/9]",
           ].join(" ")}
         >
-          {article.thumbnailUrl ? (
+          {gambar ? (
             <img
-              src={article.thumbnailUrl}
+              src={gambar}
               alt={article.title}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

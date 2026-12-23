@@ -78,10 +78,24 @@ describe("GameCard", () => {
   });
 
   it("menampilkan inisial saat game tidak punya sampul", () => {
-    renderKartu(gameContoh({ coverImageUrl: null }));
+    renderKartu(
+      gameContoh({
+        title: "Game Tanpa Sampul",
+        slug: "game-tanpa-sampul",
+        coverImageUrl: null,
+      }),
+    );
 
-    expect(screen.getByText("V")).toBeInTheDocument();
+    expect(screen.getByText("GT")).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("memakai ikon lokal sebagai fallback untuk game yang dikenal", () => {
+    renderKartu(gameContoh({ slug: "valorant", coverImageUrl: null }));
+
+    const gambar = screen.getByRole("img");
+    expect(gambar).toHaveAttribute("src", "/images/icons/valorant.jpg");
+    expect(gambar).toHaveAttribute("alt", "Valorant");
   });
 
   it("memakai elemen gambar ketika sampul tersedia", () => {

@@ -26,6 +26,7 @@ const ID = {
   platformXbox: "10000000-0000-4000-8000-000000000003",
   platformSwitch: "10000000-0000-4000-8000-000000000004",
   platformMobile: "10000000-0000-4000-8000-000000000005",
+  platformPlayStation2: "10000000-0000-4000-8000-000000000006",
 
   gameMlbb: "20000000-0000-4000-8000-000000000001",
   gameValorant: "20000000-0000-4000-8000-000000000002",
@@ -39,6 +40,12 @@ const ID = {
   gameGta: "20000000-0000-4000-8000-000000000010",
   gamePubg: "20000000-0000-4000-8000-000000000011",
   gameCyberpunk: "20000000-0000-4000-8000-000000000012",
+  gameGranTurismo4: "20000000-0000-4000-8000-000000000013",
+  gameMobileSuitGundamSeedDestinyRengouVsZaftIIPlus: "20000000-0000-4000-8000-000000000014",
+  gameMetalGearSolid3SnakeEater: "20000000-0000-4000-8000-000000000015",
+  gameInitialDSpecialStage: "20000000-0000-4000-8000-000000000016",
+  gameGrandTheftAutoSanAndreas: "20000000-0000-4000-8000-000000000017",
+  gameNeedForSpeedMostWantedBlackEdition: "20000000-0000-4000-8000-000000000018",
 
   article1: "30000000-0000-4000-8000-000000000001",
   article2: "30000000-0000-4000-8000-000000000002",
@@ -52,6 +59,12 @@ const ID = {
   article10: "30000000-0000-4000-8000-000000000010",
   article11: "30000000-0000-4000-8000-000000000011",
   article12: "30000000-0000-4000-8000-000000000012",
+  article13: "30000000-0000-4000-8000-000000000013",
+  article14: "30000000-0000-4000-8000-000000000014",
+  article15: "30000000-0000-4000-8000-000000000015",
+  article16: "30000000-0000-4000-8000-000000000016",
+  article17: "30000000-0000-4000-8000-000000000017",
+  article18: "30000000-0000-4000-8000-000000000018",
 
   submissionPending: "40000000-0000-4000-8000-000000000001",
   submissionApproved: "40000000-0000-4000-8000-000000000002",
@@ -88,8 +101,8 @@ const PLATFORMS = [
   { id: ID.platformXbox, name: "Xbox Series X|S" },
   { id: ID.platformSwitch, name: "Nintendo Switch" },
   { id: ID.platformMobile, name: "Mobile" },
+  { id: ID.platformPlayStation2, name: "PlayStation 2" },
 ];
-
 const GAMES = [
   {
     id: ID.gameMlbb,
@@ -258,6 +271,91 @@ const GAMES = [
     platforms: [ID.platformPc, ID.platformPs5, ID.platformXbox],
     description:
       "RPG dunia terbuka di Night City sebagai V, tentara bayaran yang mengejar implan keabadian di tengah korporasi raksasa.",
+  
+    },
+      {
+    id: ID.gameGranTurismo4,
+    title: "Gran Turismo 4",
+    slug: "gran-turismo-4",
+    genre: "Racing",
+    developer: "Polyphony Digital",
+    publisher: "Sony Computer Entertainment",
+    releaseDate: new Date("2004-12-28"),
+    coverImageUrl: "/images/icons/gran-turismo-4.jpg",
+    isPopular: false,
+    platforms: [ID.platformPlayStation2],
+    description:
+      "Simulator balap legendaris PlayStation 2 dengan ratusan mobil dan sirkuit dari seluruh dunia. Mode kariernya mengajarkan teknik mengemudi lewat lisensi bertahap.",
+  },
+  {
+    id: ID.gameMobileSuitGundamSeedDestinyRengouVsZaftIIPlus,
+    title: "Mobile Suit Gundam SEED Destiny: Rengou vs Z.A.F.T. II Plus",
+    slug: "mobile-suit-gundam-seed-destiny-rengou-vs-zaft-ii-plus",
+    genre: "Action",
+    developer: "Capcom",
+    publisher: "Bandai Namco Games",
+    releaseDate: new Date("2006-12-07"),
+    coverImageUrl: "/images/icons/mobile-suit-gundam-seed-destiny-rengou-vs-zaft-ii-plus.jpg",
+    isPopular: false,
+    platforms: [ID.platformPlayStation2],
+    description:
+      "Game aksi arena 2 lawan 2 memakai mobile suit dari Gundam SEED dan SEED Destiny. Versi Plus di PlayStation 2 menambah mode P.L.U.S. dan unit ekstra dari versi arcade.",
+  },
+  {
+    id: ID.gameMetalGearSolid3SnakeEater,
+    title: "Metal Gear Solid 3: Snake Eater",
+    slug: "metal-gear-solid-3-snake-eater",
+    genre: "Stealth",
+    developer: "Konami Computer Entertainment Japan",
+    publisher: "Konami",
+    releaseDate: new Date("2004-11-17"),
+    coverImageUrl: "/images/icons/metal-gear-solid-3-snake-eater.jpg",
+    isPopular: true,
+    platforms: [ID.platformPlayStation2],
+    description:
+      "Aksi siluman di hutan era Perang Dingin sebagai Naked Snake. Pemain harus berkamuflase, berburu makanan, dan mengobati luka sendiri untuk bertahan hidup.",
+  },
+  {
+    id: ID.gameInitialDSpecialStage,
+    title: "Initial D Special Stage",
+    slug: "initial-d-special-stage",
+    genre: "Racing",
+    developer: "Sega Rosso",
+    publisher: "Sega",
+    releaseDate: new Date("2003-06-26"),
+    coverImageUrl: "/images/icons/initial-d-special-stage.jpg",
+    isPopular: false,
+    platforms: [ID.platformPlayStation2],
+    description:
+      "Balap jalanan menuruni gunung dari anime Initial D, adaptasi versi arcade untuk PlayStation 2. Duel satu lawan satu di jalur pegunungan seperti Akina dan Myogi.",
+  },
+  {
+    id: ID.gameGrandTheftAutoSanAndreas,
+    title: "Grand Theft Auto: San Andreas",
+    slug: "grand-theft-auto-san-andreas",
+    genre: "Action Adventure",
+    developer: "Rockstar North",
+    publisher: "Rockstar Games",
+    releaseDate: new Date("2004-10-26"),
+    coverImageUrl: "/images/icons/grand-theft-auto-san-andreas.jpg",
+    isPopular: true,
+    platforms: [ID.platformPlayStation2],
+    description:
+      "Petualangan dunia terbuka sebagai Carl Johnson di negara bagian San Andreas yang berisi tiga kota. Salah satu game PlayStation 2 paling berpengaruh sepanjang masa.",
+  },
+  {
+    id: ID.gameNeedForSpeedMostWantedBlackEdition,
+    title: "Need for Speed: Most Wanted [Black Edition]",
+    slug: "need-for-speed-most-wanted-black-edition",
+    genre: "Racing",
+    developer: "EA Black Box",
+    publisher: "Electronic Arts",
+    releaseDate: new Date("2005-11-15"),
+    coverImageUrl: "/images/icons/need-for-speed-most-wanted-black-edition.jpg",
+    isPopular: true,
+    platforms: [ID.platformPlayStation2],
+    description:
+      "Balap jalanan melawan daftar Blacklist sambil dikejar polisi di kota Rockport. Edisi Black menambah mobil eksklusif dan tantangan Pursuit khusus.",
   },
 ];
 
@@ -405,6 +503,78 @@ const ARTICLES = [
       "Tentukan sejak awal mau jadi netrunner, samurai katana, atau penembak jarak jauh agar poin atribut tidak terbuang.",
     content:
       "Cyberpunk 2077 memberi kebebasan besar, tetapi poin atribut terbatas. Tentukan gaya bermain sejak awal, misalnya Intelligence untuk netrunner yang meretas musuh dari jauh, atau Reflexes untuk katana dan senjata otomatis.\n\nFokuskan perk pada satu gaya terlebih dahulu, lalu lengkapi dengan cyberware yang mendukungnya. Menyebar poin ke semua atribut membuat karakter terasa lemah di pertengahan permainan.",
+  },
+    {
+    id: ID.article13,
+    title: "Gran Turismo 4: Simulator Balap yang Mengajari Kita Mengemudi",
+    slug: "gran-turismo-4-simulator-balap",
+    category: "NEWS" as const,
+    gameId: ID.gameGranTurismo4,
+    thumbnailUrl: "/images/icons/gran-turismo-4.jpg",
+    excerpt:
+      "Ratusan mobil, sirkuit dunia nyata, dan sistem lisensi yang memaksa pemain belajar teknik mengemudi sebelum balapan sungguhan.",
+    content:
+      "Gran Turismo 4 adalah puncak seri Gran Turismo di PlayStation 2. Jumlah mobilnya mencapai ratusan, dari mobil kota biasa sampai mobil balap Le Mans, dan semuanya bisa dikoleksi lewat mode karier yang panjang.\n\nYang membuatnya berbeda adalah sistem lisensinya. Pemain tidak bisa langsung ikut balapan besar, harus lulus ujian pengereman, menikung, dan menyalip terlebih dahulu. Hasilnya, game ini terasa seperti sekolah mengemudi yang menyenangkan.",
+  },
+  {
+    id: ID.article14,
+    title: "Rengou vs Z.A.F.T. II Plus: Duel Mobile Suit 2 Lawan 2 Paling Seru di PS2",
+    slug: "rengou-vs-zaft-ii-plus-duel-mobile-suit",
+    category: "NEWS" as const,
+    gameId: ID.gameMobileSuitGundamSeedDestinyRengouVsZaftIIPlus,
+    thumbnailUrl: "/images/icons/mobile-suit-gundam-seed-destiny-rengou-vs-zaft-ii-plus.jpg",
+    excerpt:
+      "Adaptasi arcade Gundam SEED Destiny untuk PlayStation 2 dengan mode P.L.U.S. dan daftar mobile suit yang sangat banyak.",
+    content:
+      "Rengou vs Z.A.F.T. II Plus membawa pertarungan arena 2 lawan 2 dari mesin arcade ke PlayStation 2. Setiap tim berbagi satu batang nyawa, jadi memilih mobile suit mahal berarti risiko lebih besar saat hancur.\n\nVersi Plus menambah mode P.L.U.S. yang mengikuti cerita SEED Destiny dari sudut pandang Shinn Asuka, plus unit ekstra yang tidak ada di versi arcade. Buat penggemar Gundam, ini salah satu game wajib di konsol tersebut.",
+  },
+  {
+    id: ID.article15,
+    title: "Metal Gear Solid 3: Bertahan Hidup di Hutan Perang Dingin",
+    slug: "metal-gear-solid-3-bertahan-hidup-di-hutan",
+    category: "TUTORIAL" as const,
+    gameId: ID.gameMetalGearSolid3SnakeEater,
+    thumbnailUrl: "/images/icons/metal-gear-solid-3-snake-eater.jpg",
+    excerpt:
+      "Kamuflase, berburu makanan, dan mengobati luka sendiri. Panduan dasar bertahan hidup sebagai Naked Snake.",
+    content:
+      "Berbeda dari seri sebelumnya yang berlatar fasilitas modern, Metal Gear Solid 3 melempar pemain ke hutan tahun 1964. Radar canggih diganti insting: perhatikan pola patroli musuh dan sesuaikan corak kamuflase dengan lingkungan.\n\nStamina menurun seiring waktu, jadi berburu ular, burung, atau jamur adalah bagian dari permainan. Luka seperti patah tulang dan luka tembak juga harus diobati manual lewat menu cure. Semakin rajin merawat Snake, semakin mudah misi berikutnya.",
+  },
+  {
+    id: ID.article16,
+    title: "Initial D Special Stage: Menuruni Akina Tanpa Rem",
+    slug: "initial-d-special-stage-menuruni-akina",
+    category: "NEWS" as const,
+    gameId: ID.gameInitialDSpecialStage,
+    thumbnailUrl: "/images/icons/initial-d-special-stage.jpg",
+    excerpt:
+      "Duel satu lawan satu di jalur pegunungan Jepang, lengkap dengan mode cerita mengikuti perjalanan Takumi Fujiwara.",
+    content:
+      "Initial D Special Stage adalah adaptasi PlayStation 2 dari game arcade Initial D Arcade Stage. Formatnya duel satu lawan satu menuruni atau menanjaki gunung, dan yang tertinggal terlalu jauh langsung kalah.\n\nMode ceritanya mengikuti manga dan anime, lengkap dengan panel komik dan suara pengisi asli. Menghafal tikungan Akina, Myogi, dan Usui adalah kunci, karena satu kesalahan di tikungan tajam sulit ditebus.",
+  },
+  {
+    id: ID.article17,
+    title: "San Andreas: Tiga Kota, Satu Negara Bagian, Sejuta Kenangan",
+    slug: "san-andreas-tiga-kota-satu-negara-bagian",
+    category: "NEWS" as const,
+    gameId: ID.gameGrandTheftAutoSanAndreas,
+    thumbnailUrl: "/images/icons/grand-theft-auto-san-andreas.jpg",
+    excerpt:
+      "Los Santos, San Fierro, dan Las Venturas dalam satu peta. Alasan San Andreas masih dibicarakan sampai sekarang.",
+    content:
+      "Grand Theft Auto: San Andreas memperluas dunia terbuka ke skala yang belum pernah ada di PlayStation 2. Tiga kota besar dihubungkan pedesaan, gurun, dan pegunungan, semuanya bisa dijelajahi sejak awal dengan sedikit usaha.\n\nDi luar misi utama Carl Johnson, pemain bisa berlatih di gym, memodifikasi mobil, belajar terbang, sampai menguasai wilayah geng. Kebebasan sebesar itu yang membuat San Andreas jadi patokan game dunia terbuka selama bertahun-tahun.",
+  },
+  {
+    id: ID.article18,
+    title: "Tips Naik Blacklist di Need for Speed: Most Wanted",
+    slug: "tips-naik-blacklist-most-wanted",
+    category: "TIPS" as const,
+    gameId: ID.gameNeedForSpeedMostWantedBlackEdition,
+    thumbnailUrl: "/images/icons/need-for-speed-most-wanted-black-edition.jpg",
+    excerpt:
+      "Kumpulkan bounty, selesaikan milestone kejar-kejaran polisi, dan jangan habiskan uang untuk mobil yang salah.",
+    content:
+      "Untuk menantang pembalap Blacklist berikutnya di Most Wanted, menang balapan saja tidak cukup. Pemain juga harus menyelesaikan milestone dan mengumpulkan bounty dari kejar-kejaran dengan polisi.\n\nTriknya, selesaikan milestone saat heat level masih rendah agar lebih aman, lalu naikkan bounty di area dengan banyak titik persembunyian. Soal mobil, fokuskan uang ke satu mobil utama dan upgrade performanya, jangan ganti-ganti mobil setiap naik peringkat. Edisi Black memberi mobil eksklusif tambahan yang bisa jadi modal awal yang bagus.",
   },
 ];
 

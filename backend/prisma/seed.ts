@@ -33,6 +33,12 @@ const ID = {
   gameFc: "20000000-0000-4000-8000-000000000004",
   gameTotk: "20000000-0000-4000-8000-000000000005",
   gameElden: "20000000-0000-4000-8000-000000000006",
+  gameCs2: "20000000-0000-4000-8000-000000000007",
+  gameDota: "20000000-0000-4000-8000-000000000008",
+  gameApex: "20000000-0000-4000-8000-000000000009",
+  gameGta: "20000000-0000-4000-8000-000000000010",
+  gamePubg: "20000000-0000-4000-8000-000000000011",
+  gameCyberpunk: "20000000-0000-4000-8000-000000000012",
 
   article1: "30000000-0000-4000-8000-000000000001",
   article2: "30000000-0000-4000-8000-000000000002",
@@ -40,6 +46,12 @@ const ID = {
   article4: "30000000-0000-4000-8000-000000000004",
   article5: "30000000-0000-4000-8000-000000000005",
   article6: "30000000-0000-4000-8000-000000000006",
+  article7: "30000000-0000-4000-8000-000000000007",
+  article8: "30000000-0000-4000-8000-000000000008",
+  article9: "30000000-0000-4000-8000-000000000009",
+  article10: "30000000-0000-4000-8000-000000000010",
+  article11: "30000000-0000-4000-8000-000000000011",
+  article12: "30000000-0000-4000-8000-000000000012",
 
   submissionPending: "40000000-0000-4000-8000-000000000001",
   submissionApproved: "40000000-0000-4000-8000-000000000002",
@@ -163,6 +175,90 @@ const GAMES = [
     description:
       "Action RPG dunia terbuka dengan pertarungan menantang, eksplorasi bebas, dan narasi yang disampaikan melalui lingkungan.",
   },
+    {
+    id: ID.gameCs2,
+    title: "Counter-Strike 2",
+    slug: "counter-strike-2",
+    genre: "FPS",
+    developer: "Valve",
+    publisher: "Valve",
+    releaseDate: new Date("2023-09-27"),
+    coverImageUrl: "/images/icons/counter-strike-2.jpg",
+    isPopular: true,
+    platforms: [ID.platformPc],
+    description:
+      "Penembak taktis 5 lawan 5 penerus Counter-Strike: Global Offensive dengan mesin Source 2, asap dinamis, dan sistem peringkat Premier.",
+  },
+  {
+    id: ID.gameDota,
+    title: "Dota 2",
+    slug: "dota-2",
+    genre: "MOBA",
+    developer: "Valve",
+    publisher: "Valve",
+    releaseDate: new Date("2013-07-09"),
+    coverImageUrl: "/images/icons/dota-2.jpg",
+    isPopular: true,
+    platforms: [ID.platformPc],
+    description:
+      "MOBA 5 lawan 5 dengan lebih dari seratus hero, strategi item yang dalam, dan turnamen The International yang legendaris.",
+  },
+  {
+    id: ID.gameApex,
+    title: "Apex Legends",
+    slug: "apex-legends",
+    genre: "Battle Royale",
+    developer: "Respawn Entertainment",
+    publisher: "Electronic Arts",
+    releaseDate: new Date("2019-02-04"),
+    coverImageUrl: "/images/icons/apex-legends.jpg",
+    isPopular: true,
+    platforms: [ID.platformPc, ID.platformPs5, ID.platformXbox, ID.platformSwitch],
+    description:
+      "Battle royale berbasis regu dengan Legends berkemampuan unik, gerakan cepat, dan sistem ping untuk komunikasi tanpa suara.",
+  },
+  {
+    id: ID.gameGta,
+    title: "Grand Theft Auto V",
+    slug: "grand-theft-auto-v",
+    genre: "Action Adventure",
+    developer: "Rockstar North",
+    publisher: "Rockstar Games",
+    releaseDate: new Date("2013-09-17"),
+    coverImageUrl: "/images/icons/grand-theft-auto-v.jpg",
+    isPopular: true,
+    platforms: [ID.platformPc, ID.platformPs5, ID.platformXbox],
+    description:
+      "Petualangan dunia terbuka di Los Santos dengan tiga protagonis, mode cerita yang panjang, dan GTA Online yang terus diperbarui.",
+  },
+  {
+    id: ID.gamePubg,
+    title: "PUBG: Battlegrounds",
+    slug: "pubg-battlegrounds",
+    genre: "Battle Royale",
+    developer: "PUBG Studios",
+    publisher: "Krafton",
+    releaseDate: new Date("2017-12-20"),
+    coverImageUrl: "/images/icons/pubg-battlegrounds.jpg",
+    isPopular: false,
+    platforms: [ID.platformPc, ID.platformPs5, ID.platformXbox],
+    description:
+      "Battle royale 100 pemain yang mempopulerkan genre ini, dengan peta besar, zona menyusut, dan pertarungan senjata yang realistis.",
+  },
+  {
+    id: ID.gameCyberpunk,
+    title: "Cyberpunk 2077",
+    slug: "cyberpunk-2077",
+    genre: "Action RPG",
+    developer: "CD Projekt Red",
+    publisher: "CD Projekt",
+    releaseDate: new Date("2020-12-10"),
+    coverImageUrl: "/images/icons/cyberpunk-2077.jpg",
+    isPopular: false,
+    platforms: [ID.platformPc, ID.platformPs5, ID.platformXbox],
+    description:
+      "RPG dunia terbuka di Night City sebagai V, tentara bayaran yang mengejar implan keabadian di tengah korporasi raksasa.",
+  },
 ];
 
 const ARTICLES = [
@@ -237,6 +333,78 @@ const ARTICLES = [
       "Turnamen amal komunitas berhasil mengumpulkan dana untuk program beasiswa pendidikan.",
     content:
       "Sejumlah komunitas gamer lokal menggelar turnamen amal dengan format hiburan. Seluruh hasil donasi disalurkan ke program beasiswa.\n\nKegiatan ini menunjukkan peran komunitas dalam membangun sisi positif ekosistem gaming Indonesia.",
+  },
+    {
+    id: ID.article7,
+    title: "Counter-Strike 2 Perkenalkan Sistem Premier dan Peta yang Diperbarui",
+    slug: "counter-strike-2-sistem-premier",
+    category: "NEWS" as const,
+    gameId: ID.gameCs2,
+    thumbnailUrl: "/images/icons/counter-strike-2.jpg",
+    excerpt:
+      "Mode Premier menjadi wajah kompetitif baru Counter-Strike 2 dengan peringkat berbasis rating dan veto peta.",
+    content:
+      "Counter-Strike 2 membawa mode Premier sebagai jalur kompetitif utama. Pemain melakukan veto peta sebelum pertandingan dan mendapat rating yang terlihat oleh semua orang.\n\nSelain itu, sejumlah peta klasik diperbarui pencahayaan dan teksturnya dengan mesin Source 2. Perubahan ini membuat sudut pandang lebih bersih tanpa mengubah tata letak yang sudah dikenal pemain.",
+  },
+  {
+    id: ID.article8,
+    title: "Dota 2 Terus Hidup: Komunitas dan Turnamen yang Tidak Pernah Sepi",
+    slug: "dota-2-komunitas-dan-turnamen",
+    category: "NEWS" as const,
+    gameId: ID.gameDota,
+    thumbnailUrl: "/images/icons/dota-2.jpg",
+    excerpt:
+      "Lebih dari satu dekade sejak rilis, Dota 2 tetap ramai berkat pembaruan hero, item, dan kalender turnamen yang padat.",
+    content:
+      "Dota 2 membuktikan game MOBA bisa bertahan lama jika terus diperbarui. Setiap pembaruan besar mengubah keseimbangan hero dan item sehingga meta tidak pernah membeku.\n\nDi sisi kompetitif, turnamen komunitas hingga ajang internasional membuat penonton selalu punya tontonan. Bagi pemain baru, menonton pertandingan profesional adalah cara cepat memahami rotasi dan peran tiap posisi.",
+  },
+  {
+    id: ID.article9,
+    title: "Apex Legends Rayakan Musim Baru dengan Legend dan Peta yang Berubah",
+    slug: "apex-legends-musim-baru",
+    category: "NEWS" as const,
+    gameId: ID.gameApex,
+    thumbnailUrl: "/images/icons/apex-legends.jpg",
+    excerpt:
+      "Musim baru Apex Legends biasanya membawa Legend baru, perubahan peta, dan penyesuaian senjata yang menggeser meta.",
+    content:
+      "Setiap musim baru Apex Legends selalu ditunggu karena mengubah cara bermain. Legend baru memperkenalkan kemampuan yang memaksa pemain menyusun ulang komposisi regu.\n\nPerubahan peta juga membuat titik pendaratan favorit bergeser. Pemain disarankan mencoba mode santai terlebih dahulu untuk menghafal area baru sebelum masuk ke peringkat.",
+  },
+  {
+    id: ID.article10,
+    title: "Panduan Memulai GTA V dan GTA Online untuk Pemain Baru",
+    slug: "panduan-memulai-gta-v-gta-online",
+    category: "TUTORIAL" as const,
+    gameId: ID.gameGta,
+    thumbnailUrl: "/images/icons/grand-theft-auto-v.jpg",
+    excerpt:
+      "Selesaikan mode cerita secukupnya, pahami peta Los Santos, lalu bangun penghasilan pertama di GTA Online dengan aman.",
+    content:
+      "Pemain baru GTA V sebaiknya memainkan mode cerita terlebih dahulu. Selain mengenalkan tiga protagonis, mode ini mengajarkan mengemudi, menembak, dan membaca peta Los Santos.\n\nSaat masuk GTA Online, prioritaskan misi kontak dan balapan untuk mengumpulkan modal. Hindari membeli kendaraan mahal di awal, simpan uang untuk properti atau bisnis yang menghasilkan pemasukan rutin.",
+  },
+  {
+    id: ID.article11,
+    title: "Tips Bertahan Hidup Lebih Lama di PUBG: Battlegrounds",
+    slug: "tips-bertahan-hidup-pubg-battlegrounds",
+    category: "TIPS" as const,
+    gameId: ID.gamePubg,
+    thumbnailUrl: "/images/icons/pubg-battlegrounds.jpg",
+    excerpt:
+      "Pilih titik pendaratan dengan bijak, dengarkan suara langkah, dan selalu bergerak mengikuti zona sejak awal.",
+    content:
+      "Kesalahan pemula PUBG yang paling sering adalah mendarat di kota paling ramai tanpa rencana. Pilih area dengan bangunan cukup, ambil senjata dan helm, lalu segera tentukan arah rotasi.\n\nSuara adalah informasi. Langkah kaki, kendaraan, dan arah tembakan memberi tahu posisi musuh sebelum terlihat. Bergeraklah mengikuti zona lebih awal agar tidak terjebak berlari di ruang terbuka.",
+  },
+  {
+    id: ID.article12,
+    title: "Panduan Build Awal Cyberpunk 2077: Pilih Gaya Bermainmu",
+    slug: "panduan-build-awal-cyberpunk-2077",
+    category: "TUTORIAL" as const,
+    gameId: ID.gameCyberpunk,
+    thumbnailUrl: "/images/icons/cyberpunk-2077.jpg",
+    excerpt:
+      "Tentukan sejak awal mau jadi netrunner, samurai katana, atau penembak jarak jauh agar poin atribut tidak terbuang.",
+    content:
+      "Cyberpunk 2077 memberi kebebasan besar, tetapi poin atribut terbatas. Tentukan gaya bermain sejak awal, misalnya Intelligence untuk netrunner yang meretas musuh dari jauh, atau Reflexes untuk katana dan senjata otomatis.\n\nFokuskan perk pada satu gaya terlebih dahulu, lalu lengkapi dengan cyberware yang mendukungnya. Menyebar poin ke semua atribut membuat karakter terasa lemah di pertengahan permainan.",
   },
 ];
 

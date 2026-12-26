@@ -46,6 +46,12 @@ const ID = {
   gameInitialDSpecialStage: "20000000-0000-4000-8000-000000000016",
   gameGrandTheftAutoSanAndreas: "20000000-0000-4000-8000-000000000017",
   gameNeedForSpeedMostWantedBlackEdition: "20000000-0000-4000-8000-000000000018",
+  gameTheoTown: "20000000-0000-4000-8000-000000000019",
+  gameCitampiStories: "20000000-0000-4000-8000-000000000020",
+  gameClashOfClans: "20000000-0000-4000-8000-000000000021",
+  gameFrLegends: "20000000-0000-4000-8000-000000000022",
+  gameClashRoyale: "20000000-0000-4000-8000-000000000023",
+  gameFreeFire: "20000000-0000-4000-8000-000000000024",
 
   article1: "30000000-0000-4000-8000-000000000001",
   article2: "30000000-0000-4000-8000-000000000002",
@@ -65,6 +71,12 @@ const ID = {
   article16: "30000000-0000-4000-8000-000000000016",
   article17: "30000000-0000-4000-8000-000000000017",
   article18: "30000000-0000-4000-8000-000000000018",
+  article19: "30000000-0000-4000-8000-000000000019",
+  article20: "30000000-0000-4000-8000-000000000020",
+  article21: "30000000-0000-4000-8000-000000000021",
+  article22: "30000000-0000-4000-8000-000000000022",
+  article23: "30000000-0000-4000-8000-000000000023",
+  article24: "30000000-0000-4000-8000-000000000024",
 
   submissionPending: "40000000-0000-4000-8000-000000000001",
   submissionApproved: "40000000-0000-4000-8000-000000000002",
@@ -357,6 +369,90 @@ const GAMES = [
     description:
       "Balap jalanan melawan daftar Blacklist sambil dikejar polisi di kota Rockport. Edisi Black menambah mobil eksklusif dan tantangan Pursuit khusus.",
   },
+    {
+    id: ID.gameTheoTown,
+    slug: "theotown",
+    title: "TheoTown",
+    genre: "Simulation",
+    developer: "blueflower",
+    publisher: "blueflower",
+    releaseDate: new Date("2019-01-16"),
+    coverImageUrl: "/images/icons/theotown.jpg",
+    isPopular: false,
+    platforms: [ID.platformMobile],
+    description:
+      "Game bangun kota di HP yang lumayan detail. Kita ngatur jalan, listrik, air, sampe pajak. Awalnya gampang, lama-lama kota makin gede makin pusing ngurus macetnya.",
+  },
+  {
+    id: ID.gameCitampiStories,
+    slug: "citampi-stories",
+    title: "Citampi Stories",
+    genre: "RPG",
+    developer: "Ikan Asin Production",
+    publisher: "Ikan Asin Production",
+    releaseDate: new Date("2019-11-25"),
+    coverImageUrl: "/images/icons/citampi-stories.jpg",
+    isPopular: false,
+    platforms: [ID.platformMobile],
+    description:
+      "Game buatan Indonesia tentang anak desa yang merantau ke kota buat bayar utang orang tuanya. Bisa kerja serabutan, kenalan sama warga, sampe nikah. Ceritanya santai tapi nagih.",
+  },
+  {
+    id: ID.gameClashOfClans,
+    slug: "clash-of-clans",
+    title: "Clash of Clans",
+    genre: "Strategy",
+    developer: "Supercell",
+    publisher: "Supercell",
+    releaseDate: new Date("2012-08-02"),
+    coverImageUrl: "/images/icons/clash-of-clans.jpg",
+    isPopular: true,
+    platforms: [ID.platformMobile],
+    description:
+      "Bangun desa, latih pasukan, terus nyerang desa orang buat ngerampok gold sama elixir. Yang bikin lama itu nunggu upgrade bangunannya, bisa berhari-hari.",
+  },
+  {
+    id: ID.gameFrLegends,
+    slug: "fr-legends",
+    title: "FR Legends",
+    genre: "Racing",
+    developer: "Feng Li",
+    publisher: "Feng Li",
+    releaseDate: new Date("2018-07-26"),
+    coverImageUrl: "/images/icons/fr-legends.jpg",
+    isPopular: false,
+    platforms: [ID.platformMobile],
+    description:
+      "Game drift di HP yang kontrolnya enak. Mobilnya bisa dimodif, ganti velg, ceperin, atur camber. Enaknya bisa main offline, jadi buat latihan drift doang juga seru.",
+  },
+  {
+    id: ID.gameClashRoyale,
+    slug: "clash-royale",
+    title: "Clash Royale",
+    genre: "Strategy",
+    developer: "Supercell",
+    publisher: "Supercell",
+    releaseDate: new Date("2016-03-02"),
+    coverImageUrl: "/images/icons/clash-royale.jpg",
+    isPopular: false,
+    platforms: [ID.platformMobile],
+    description:
+      "Duel 1 lawan 1 pake kartu. Kita nurunin pasukan buat ngancurin tower lawan, tapi elixir-nya terbatas jadi nggak bisa asal spam. Satu match cuma 3 menit.",
+  },
+  {
+    id: ID.gameFreeFire,
+    slug: "free-fire",
+    title: "Free Fire",
+    genre: "Battle Royale",
+    developer: "111dots Studio",
+    publisher: "Garena",
+    releaseDate: new Date("2017-12-04"),
+    coverImageUrl: "/images/icons/free-fire.jpg",
+    isPopular: true,
+    platforms: [ID.platformMobile],
+    description:
+      "Battle royale yang match-nya cepet, 50 orang turun di satu map, yang terakhir hidup yang menang. Ringan di HP kentang, makanya yang main banyak banget di Indonesia.",
+  },
 ];
 
 const ARTICLES = [
@@ -576,6 +672,78 @@ const ARTICLES = [
     content:
       "Untuk menantang pembalap Blacklist berikutnya di Most Wanted, menang balapan saja tidak cukup. Pemain juga harus menyelesaikan milestone dan mengumpulkan bounty dari kejar-kejaran dengan polisi.\n\nTriknya, selesaikan milestone saat heat level masih rendah agar lebih aman, lalu naikkan bounty di area dengan banyak titik persembunyian. Soal mobil, fokuskan uang ke satu mobil utama dan upgrade performanya, jangan ganti-ganti mobil setiap naik peringkat. Edisi Black memberi mobil eksklusif tambahan yang bisa jadi modal awal yang bagus.",
   },
+    {
+    id: ID.article19,
+    title: "TheoTown: Membangun Kota Impian dari Layar HP",
+    slug: "theotown-membangun-kota-impian",
+    category: "NEWS" as const,
+    gameId: ID.gameTheoTown,
+    thumbnailUrl: "/images/icons/theotown.jpg",
+    excerpt:
+      "Game bangun kota di HP dengan detail yang mengejutkan, dari listrik, air, sampai pajak dan kemacetan.",
+    content:
+      "TheoTown membuktikan game bangun kota tidak harus dimainkan di PC. Pemain mengatur zona perumahan, industri, jalan, listrik, dan air dalam satu peta yang terus berkembang.\n\nTantangannya muncul saat kota membesar. Kemacetan, polusi, dan anggaran yang tekor harus diatasi bersamaan. Ditambah dukungan plugin dari komunitas, pilihan bangunannya hampir tidak ada habisnya.",
+  },
+  {
+    id: ID.article20,
+    title: "Panduan Awal Citampi Stories: Kerja, Nabung, Bayar Utang",
+    slug: "panduan-awal-citampi-stories",
+    category: "TUTORIAL" as const,
+    gameId: ID.gameCitampiStories,
+    thumbnailUrl: "/images/icons/citampi-stories.jpg",
+    excerpt:
+      "Baru merantau ke Citampi? Ini urutan kerja dan pengeluaran yang bikin utang orang tua cepat lunas.",
+    content:
+      "Di awal Citampi Stories, fokuslah pada pekerjaan yang bayarannya paling stabil dan jangan boros membeli barang yang belum perlu. Kumpulkan uang untuk membayar cicilan utang terlebih dahulu, karena itu tujuan utama ceritanya.\n\nSisihkan juga waktu untuk berkenalan dengan warga. Hubungan baik membuka pekerjaan dan cerita baru, dan beberapa warga bisa menjadi pasangan. Tidur cukup juga penting, badan yang lelah membuat pekerjaan jadi tidak maksimal.",
+  },
+  {
+    id: ID.article21,
+    title: "Clash of Clans Bertahan Lebih dari Satu Dekade, Ini Rahasianya",
+    slug: "clash-of-clans-bertahan-satu-dekade",
+    category: "NEWS" as const,
+    gameId: ID.gameClashOfClans,
+    thumbnailUrl: "/images/icons/clash-of-clans.jpg",
+    excerpt:
+      "Dirilis tahun 2012 dan masih ramai sampai sekarang. Pembaruan Town Hall dan perang klan jadi kunci umur panjangnya.",
+    content:
+      "Clash of Clans adalah salah satu game mobile paling awet. Formula membangun desa lalu menyerang desa pemain lain ternyata cukup sederhana untuk dipahami, tetapi cukup dalam untuk ditekuni bertahun-tahun.\n\nSupercell menjaga pemain lama dengan Town Hall baru, pasukan baru, dan mode perang klan. Pemain yang berhenti bertahun-tahun pun biasanya kembali karena desanya masih menunggu untuk dilanjutkan.",
+  },
+  {
+    id: ID.article22,
+    title: "Tips Drift Pemula di FR Legends: Atur Mobil Dulu, Baru Gas",
+    slug: "tips-drift-pemula-fr-legends",
+    category: "TIPS" as const,
+    gameId: ID.gameFrLegends,
+    thumbnailUrl: "/images/icons/fr-legends.jpg",
+    excerpt:
+      "Mobil susah dikendalikan saat drift? Masalahnya sering bukan di tangan, tapi di setelan camber dan suspensi.",
+    content:
+      "Kesalahan pemula FR Legends adalah langsung menambah tenaga mesin. Mobil jadi kencang, tetapi sulit ditahan saat miring. Lebih baik mulai dari ban, suspensi, dan sudut kemudi agar mobil mau berbelok lebih dalam.\n\nLatih drift di area luas dengan kecepatan sedang. Masuk tikungan, rem sebentar untuk memindahkan bobot ke depan, lalu gas sambil melawan setir. Kalau sudah stabil, baru naikkan tenaga sedikit demi sedikit.",
+  },
+  {
+    id: ID.article23,
+    title: "Clash Royale: Pertandingan Tiga Menit yang Bikin Ketagihan",
+    slug: "clash-royale-pertandingan-tiga-menit",
+    category: "NEWS" as const,
+    gameId: ID.gameClashRoyale,
+    thumbnailUrl: "/images/icons/clash-royale.jpg",
+    excerpt:
+      "Delapan kartu, tiga tower, satu batang elixir. Kesederhanaan itulah yang membuat Clash Royale sulit berhenti dimainkan.",
+    content:
+      "Clash Royale mengambil pasukan dari dunia Clash of Clans lalu mengubahnya jadi duel kartu satu lawan satu. Setiap pemain membawa delapan kartu dan harus menghancurkan tower lawan sebelum waktu habis.\n\nKarena elixir terbatas, setiap kartu yang dikeluarkan adalah keputusan. Mengeluarkan pasukan mahal di awal bisa membuat pertahanan kosong saat lawan menyerang balik. Pertandingan yang cuma tiga menit membuat pemain selalu merasa sempat untuk satu pertandingan lagi.",
+  },
+  {
+    id: ID.article24,
+    title: "Panduan Booyah Free Fire: Turun di Tempat yang Benar",
+    slug: "panduan-booyah-free-fire",
+    category: "TUTORIAL" as const,
+    gameId: ID.gameFreeFire,
+    thumbnailUrl: "/images/icons/free-fire.jpg",
+    excerpt:
+      "Booyah sering ditentukan sejak parasut dibuka. Ini cara memilih titik turun dan rotasi mengikuti zona.",
+    content:
+      "Pemula Free Fire sering turun di tempat paling ramai demi loot bagus, lalu gugur sebelum sempat memakai senjatanya. Pilih bangunan di pinggir area ramai, ambil senjata dan vest secepatnya, baru bergerak masuk.\n\nPerhatikan arah zona sejak awal dan jangan menunggu sampai zona menyusut untuk berlari. Pemain yang tiba lebih dulu bisa mengambil posisi tinggi dan menunggu lawan yang datang terburu-buru. Di lingkaran terakhir, sabar biasanya menang melawan nekat.",
+  },
 ];
 
 async function main() {
@@ -670,7 +838,7 @@ async function main() {
       category: artikel.category,
       thumbnailUrl: artikel.thumbnailUrl ?? null,
       status: "PUBLISHED" as const,
-      publishedAt: new Date(`2026-10-${String(10 + indeks).padStart(2, "0")}T09:00:00Z`),
+      publishedAt: new Date(Date.UTC(2026, 9, 10 + indeks, 9)),
       authorId: ID.admin,
       gameId,
     };

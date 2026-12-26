@@ -6,6 +6,7 @@
  *
  * Data ini BUKAN data produksi. Password semua akun contoh: "Playora123!"
  */
+import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
